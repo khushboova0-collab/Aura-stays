@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: aura
+      POSTGRES_PASSWORD: aura_dev_pw
+      POSTGRES_DB: aura_stays
+    ports:
+      - '5436:5432'
+    volumes:
+      - aura_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U aura']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    ports:
+      - '3000:3000'
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      SQL_HOST: postgres
+      SQL_USER: aura
+      SQL_PASSWORD: aura_dev_pw
+      SQL_DB_NAME: aura_stays
+      SQL_ADMIN_USER: aura
+      SQL_ADMIN_PASSWORD: aura_dev_pw
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-a-real-deployment}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      VITE_GOOGLE_MAPS_API_KEY: ${VITE_GOOGLE_MAPS_API_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  aura_postgres_data:
