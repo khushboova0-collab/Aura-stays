@@ -14,20 +14,6 @@ import { AuthGuard } from '../auth/auth.guard.ts';
 import type { AuthenticatedRequest } from '../types.ts';
 import { BookingsService, type CreateBookingPayload } from './bookings.service.ts';
 
-function resolveRequestOrigin(req: AuthenticatedRequest): string {
-  const proto =
-    (typeof req.headers['x-forwarded-proto'] === 'string'
-      ? req.headers['x-forwarded-proto'].split(',')[0].trim()
-      : '') || req.protocol || 'http';
-  const host =
-    (typeof req.headers['x-forwarded-host'] === 'string'
-      ? req.headers['x-forwarded-host'].split(',')[0].trim()
-      : '') ||
-    req.get('host') ||
-    '';
-  return host ? `${proto}://${host}` : '';
-}
-
 @Controller('bookings')
 @UseGuards(AuthGuard)
 export class BookingsController {
@@ -60,11 +46,7 @@ export class BookingsController {
 
   @Post(':id/checkout')
   @HttpCode(200)
-  async checkoutBooking(
-    @Req() req: AuthenticatedRequest,
-    @Param('id') id: string,
-    @Body() body: { channel?: string; phone?: string }
-  ) {
+  async checkoutBooking(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
     return this.bookingsService.checkoutAndSendFeedback(
       {
         id: req.authUser!.id,
@@ -73,36 +55,7 @@ export class BookingsController {
         phone: req.authUser!.phone,
       },
       id,
-      {
-        channel: body?.channel,
-        phone: body?.phone,
-        markCompleted: true,
-      },
-      resolveRequestOrigin(req)
-    );
-  }
-
-  @Post(':id/feedback-invite')
-  @HttpCode(200)
-  async sendFeedbackInvite(
-    @Req() req: AuthenticatedRequest,
-    @Param('id') id: string,
-    @Body() body: { channel?: string; phone?: string }
-  ) {
-    return this.bookingsService.checkoutAndSendFeedback(
-      {
-        id: req.authUser!.id,
-        email: req.authUser!.email,
-        name: req.authUser!.name,
-        phone: req.authUser!.phone,
-      },
-      id,
-      {
-        channel: body?.channel,
-        phone: body?.phone,
-        markCompleted: false,
-      },
-      resolveRequestOrigin(req)
+      { markCompleted: true }
     );
   }
 

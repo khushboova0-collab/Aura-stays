@@ -49,6 +49,19 @@ export const bookings = pgTable('bookings', {
   bookedAt: timestamp('booked_at').defaultNow().notNull(),
 });
 
+export const notifications = pgTable('notifications', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id')
+    .references(() => users.id, { onDelete: 'cascade' })
+    .notNull(),
+  type: text('type').notNull(),
+  title: text('title').notNull(),
+  body: text('body').notNull(),
+  bookingId: text('booking_id'),
+  read: boolean('read').notNull().default(false),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
 export const reviews = pgTable('reviews', {
   id: serial('id').primaryKey(),
   bookingId: integer('booking_id')

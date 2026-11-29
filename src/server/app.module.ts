@@ -12,6 +12,8 @@ import { RateLimitGuard } from './common/rate-limit.guard.ts';
 import { FavoritesController } from './favorites/favorites.controller.ts';
 import { FavoritesService } from './favorites/favorites.service.ts';
 import { HealthController } from './health.controller.ts';
+import { NotificationsController } from './notifications/notifications.controller.ts';
+import { NotificationsService } from './notifications/notifications.service.ts';
 import { ReviewsController } from './reviews/reviews.controller.ts';
 import { ReviewsService } from './reviews/reviews.service.ts';
 
@@ -23,6 +25,7 @@ import { ReviewsService } from './reviews/reviews.service.ts';
     FavoritesController,
     ReviewsController,
     AdminController,
+    NotificationsController,
   ],
   providers: [
     AuthService,
@@ -32,6 +35,7 @@ import { ReviewsService } from './reviews/reviews.service.ts';
     BookingsService,
     FavoritesService,
     ReviewsService,
+    NotificationsService,
     {
       provide: APP_GUARD,
       useClass: RateLimitGuard,

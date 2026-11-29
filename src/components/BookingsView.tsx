@@ -1,10 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  AuthUser,
-  Booking,
-  FeedbackChannelPreference,
-  SimulatedFeedbackDispatch,
-} from '../types/stays';
+import { AuthUser, Booking } from '../types/stays';
 import { formatDisplayDate } from '../lib/date';
 import { Icon } from './Icon';
 import { SafeImage } from './SafeImage';
@@ -13,14 +8,7 @@ interface BookingsViewProps {
   bookings: Booking[];
   authUser: AuthUser | null;
   onCancelBooking: (bookingId: string) => void;
-  onCheckoutAndRequestFeedback: (
-    bookingId: string,
-    opts: { channel: FeedbackChannelPreference; phone?: string }
-  ) => Promise<{ booking: Booking; feedbackDispatches: SimulatedFeedbackDispatch[] }>;
-  onSendFeedbackInvite: (
-    bookingId: string,
-    opts: { channel: FeedbackChannelPreference; phone?: string }
-  ) => Promise<{ booking: Booking; feedbackDispatches: SimulatedFeedbackDispatch[] }>;
+  onCheckoutAndRequestFeedback: (bookingId: string) => Promise<{ booking: Booking }>;
   onSubmitFeedback: (
     bookingId: string,
     opts: { rating: number; comment: string; channel: string }
@@ -32,25 +20,11 @@ interface BookingsViewProps {
   onOpenAuth: (mode: 'login' | 'register') => void;
 }
 
-const CHANNEL_LABELS: Record<FeedbackChannelPreference, string> = {
-  email: 'Email',
-  sms: 'SMS',
-  whatsapp: 'WhatsApp',
-  all: 'All Channels',
-};
-
-const CHANNEL_ICONS: Record<'email' | 'sms' | 'whatsapp', string> = {
-  email: 'mail',
-  sms: 'sms',
-  whatsapp: 'chat',
-};
-
 export const BookingsView: React.FC<BookingsViewProps> = ({
   bookings,
   authUser,
   onCancelBooking,
   onCheckoutAndRequestFeedback,
-  onSendFeedbackInvite,
   onSubmitFeedback,
   initialFeedbackBookingId,
   onClearInitialFeedback,
@@ -60,9 +34,7 @@ export const BookingsView: React.FC<BookingsViewProps> = ({
 }) => {
   const [activeModalBooking, setActiveModalBooking] = useState<Booking | null>(null);
   const [modalMode, setModalMode] = useState<'dispatch' | 'rate'>('dispatch');
-  const [selectedChannel, setSelectedChannel] = useState<FeedbackChannelPreference>('email');
-  const [phoneInput, setPhoneInput] = useState('');
-  const [dispatches, setDispatches] = useState<SimulatedFeedbackDispatch[]>([]);
+  const [checkedOut, setCheckedOut] = useState(false);
   const [rating, setRating] = useState<number>(5);
   const [comment, setComment] = useState('');
   const [busy, setBusy] = useState(false);
@@ -76,21 +48,16 @@ export const BookingsView: React.FC<BookingsViewProps> = ({
       setModalMode('rate');
       setRating(match.review?.rating ?? 5);
       setComment(match.review?.comment ?? '');
-      setDispatches([]);
+      setCheckedOut(false);
       setModalError(null);
       onClearInitialFeedback?.();
     }
   }, [initialFeedbackBookingId, bookings, onClearInitialFeedback]);
 
   const openDispatchModal = (booking: Booking) => {
-    const defaultPhone = booking.guestPhone ?? authUser?.phone ?? '';
     setActiveModalBooking(booking);
     setModalMode('dispatch');
-    setPhoneInput(defaultPhone);
-    setSelectedChannel(
-      booking.feedbackChannel ?? (defaultPhone ? 'all' : 'email')
-    );
-    setDispatches([]);
+    setCheckedOut(false);
     setRating(booking.review?.rating ?? 5);
     setComment(booking.review?.comment ?? '');
     setModalError(null);
@@ -101,49 +68,27 @@ export const BookingsView: React.FC<BookingsViewProps> = ({
     setModalMode('rate');
     setRating(booking.review?.rating ?? 5);
     setComment(booking.review?.comment ?? '');
-    setDispatches([]);
+    setCheckedOut(false);
     setModalError(null);
   };
 
   const closeModal = () => {
     setActiveModalBooking(null);
-    setDispatches([]);
+    setCheckedOut(false);
     setModalError(null);
     setBusy(false);
   };
 
-  const handleDispatch = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleCheckout = async () => {
     if (!activeModalBooking) return;
     setModalError(null);
-
-    const trimmedPhone = phoneInput.trim();
-    const digits = trimmedPhone.replace(/\D/g, '');
-    if ((selectedChannel === 'sms' || selectedChannel === 'whatsapp') && digits.length < 7) {
-      setModalError('Please enter a valid phone number to send SMS or WhatsApp feedback.');
-      return;
-    }
-    if (trimmedPhone && (digits.length < 7 || digits.length > 15)) {
-      setModalError('Phone number should contain 7 to 15 digits (e.g. +81 90-1234-5678).');
-      return;
-    }
-
     setBusy(true);
     try {
-      const result =
-        activeModalBooking.status === 'Confirmed'
-          ? await onCheckoutAndRequestFeedback(activeModalBooking.id, {
-              channel: selectedChannel,
-              phone: trimmedPhone || undefined,
-            })
-          : await onSendFeedbackInvite(activeModalBooking.id, {
-              channel: selectedChannel,
-              phone: trimmedPhone || undefined,
-            });
+      const result = await onCheckoutAndRequestFeedback(activeModalBooking.id);
       setActiveModalBooking(result.booking);
-      setDispatches(result.feedbackDispatches);
+      setCheckedOut(true);
     } catch (err) {
-      setModalError(err instanceof Error ? err.message : 'Unable to send feedback invite.');
+      setModalError(err instanceof Error ? err.message : 'Unable to check out.');
     } finally {
       setBusy(false);
     }
@@ -160,13 +105,10 @@ export const BookingsView: React.FC<BookingsViewProps> = ({
 
     setBusy(true);
     try {
-      const usedChannel =
-        dispatches[0]?.channel ??
-        (selectedChannel === 'all' ? 'email' : selectedChannel);
       await onSubmitFeedback(activeModalBooking.id, {
         rating,
         comment: comment.trim(),
-        channel: usedChannel,
+        channel: 'email',
       });
       closeModal();
     } catch (err) {
@@ -362,19 +304,14 @@ export const BookingsView: React.FC<BookingsViewProps> = ({
                         View Stay
                       </button>
 
-                      {!isCancelled && isAdmin && (
+                      {!isCancelled && !isCompleted && isAdmin && (
                         <button
                           type="button"
                           onClick={() => openDispatchModal(booking)}
                           className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-container text-on-primary cursor-pointer transition-colors inline-flex items-center gap-1.5"
                         >
-                          <Icon
-                            name={isCompleted ? 'mark_chat_read' : 'logout'}
-                            className="text-[15px]"
-                          />
-                          <span>
-                            {isCompleted ? 'Send Feedback Link' : 'Check Out & Send Feedback'}
-                          </span>
+                          <Icon name="logout" className="text-[15px]" />
+                          <span>Check Out</span>
                         </button>
                       )}
 
@@ -422,11 +359,7 @@ export const BookingsView: React.FC<BookingsViewProps> = ({
             <div className="px-5 py-4 flex items-center justify-between border-b border-surface-container">
               <div>
                 <h2 className="font-display text-lg font-semibold text-on-surface">
-                  {modalMode === 'rate'
-                    ? 'Rate & Review Your Stay'
-                    : activeModalBooking.status === 'Confirmed'
-                      ? 'Check Out & Request Feedback'
-                      : 'Send Feedback Request'}
+                  {modalMode === 'rate' ? 'Rate & Review Your Stay' : 'Check Out'}
                 </h2>
                 <p className="text-[11px] text-on-surface-variant">
                   {activeModalBooking.stayName} · {activeModalBooking.confirmationCode}
@@ -454,125 +387,28 @@ export const BookingsView: React.FC<BookingsViewProps> = ({
 
               {modalMode === 'dispatch' ? (
                 <>
-                  {dispatches.length === 0 ? (
-                    <form onSubmit={(e) => void handleDispatch(e)} className="flex flex-col gap-4">
+                  {!checkedOut ? (
+                    <div className="flex flex-col gap-4">
                       <p className="text-xs text-on-surface-variant leading-relaxed">
-                        {activeModalBooking.status === 'Confirmed'
-                          ? 'Complete checkout for this stay and immediately dispatch a feedback & star-rating prompt via Email, SMS, or WhatsApp.'
-                          : 'Send a rating and feedback link to your registered email or phone number.'}
+                        Complete checkout for this stay. We'll notify the guest and the Aura Stays
+                        team right in the app — no email, SMS, or WhatsApp needed.
                       </p>
 
-                      <div>
-                        <span className="text-xs font-semibold text-on-surface block mb-1.5">
-                          Select Channel
-                        </span>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-surface-container rounded-xl">
-                          {(['email', 'sms', 'whatsapp', 'all'] as const).map((ch) => (
-                            <button
-                              key={ch}
-                              type="button"
-                              onClick={() => setSelectedChannel(ch)}
-                              className={`py-2 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                                selectedChannel === ch
-                                  ? 'bg-surface-container-lowest text-on-surface shadow-sm'
-                                  : 'text-on-surface-variant hover:text-on-surface'
-                              }`}
-                            >
-                              {CHANNEL_LABELS[ch]}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="bg-surface-container-low rounded-xl p-3 text-xs space-y-1">
-                        <p className="text-on-surface-variant">
-                          Registered Email:{' '}
-                          <strong className="text-on-surface">{authUser?.email}</strong>
-                        </p>
-                      </div>
-
-                      <label className="flex flex-col gap-1">
-                        <span className="text-xs font-semibold text-on-surface">
-                          Phone / WhatsApp Number{' '}
-                          {selectedChannel === 'sms' || selectedChannel === 'whatsapp'
-                            ? '(Required)'
-                            : '(Optional for Email-only)'}
-                        </span>
-                        <input
-                          type="tel"
-                          placeholder="+81 90-1234-5678"
-                          value={phoneInput}
-                          onChange={(e) => setPhoneInput(e.target.value)}
-                          className="bg-surface-container-low border border-outline-variant/50 rounded-xl px-3.5 py-2.5 text-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary"
-                        />
-                      </label>
-
                       <button
-                        type="submit"
+                        type="button"
                         disabled={busy}
+                        onClick={() => void handleCheckout()}
                         className="w-full bg-primary hover:bg-primary-container text-on-primary py-3 rounded-xl text-sm font-semibold shadow-md cursor-pointer disabled:opacity-60"
                       >
-                        {busy
-                          ? 'Sending feedback invite…'
-                          : activeModalBooking.status === 'Confirmed'
-                            ? 'Complete Checkout & Send Invite'
-                            : 'Send Feedback Request'}
+                        {busy ? 'Checking out…' : 'Confirm Check Out'}
                       </button>
-                    </form>
+                    </div>
                   ) : (
                     <div className="flex flex-col gap-3.5">
                       <div className="bg-secondary-container/45 border border-secondary/25 rounded-xl px-3.5 py-2.5 flex items-center gap-2 text-xs text-on-surface">
                         <Icon name="check_circle" filled className="text-[18px] text-secondary shrink-0" />
-                        <span>
-                          Feedback &amp; rating prompt sent via{' '}
-                          <strong>
-                            {dispatches.map((d) => d.channel.toUpperCase()).join(', ')}
-                          </strong>
-                          .
-                        </span>
+                        <span>Checked out! An in-app notification was sent to the guest and the team.</span>
                       </div>
-
-                      {dispatches.map((d) => (
-                        <div
-                          key={d.messageId}
-                          className="bg-surface-container-low border border-outline-variant/35 rounded-2xl p-3.5 space-y-2"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-surface uppercase tracking-wide">
-                              <Icon
-                                name={CHANNEL_ICONS[d.channel]}
-                                className="text-[16px] text-primary"
-                              />
-                              {d.channel}
-                            </span>
-                            <span className="text-[11px] font-medium text-secondary">
-                              {d.status}
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-on-surface-variant">
-                            To: <strong className="text-on-surface">{d.recipient}</strong>
-                          </p>
-                          {d.subject && (
-                            <p className="text-[11px] text-on-surface-variant">
-                              Subject: <strong className="text-on-surface">{d.subject}</strong>
-                            </p>
-                          )}
-                          <pre className="whitespace-pre-wrap font-sans text-[11px] leading-relaxed text-on-surface bg-surface-container-lowest border border-outline-variant/35 rounded-xl p-2.5 max-h-36 overflow-y-auto">
-                            {d.messageBody}
-                          </pre>
-                          <div className="flex items-center justify-between gap-2 pt-1">
-                            <a
-                              href={d.actionUrl}
-                              target={d.channel === 'whatsapp' ? '_blank' : undefined}
-                              rel={d.channel === 'whatsapp' ? 'noopener noreferrer' : undefined}
-                              className="text-[11px] font-semibold text-primary hover:underline inline-flex items-center gap-1"
-                            >
-                              <span>Open in {d.channel.toUpperCase()}</span>
-                              <Icon name="open_in_new" className="text-[13px]" />
-                            </a>
-                          </div>
-                        </div>
-                      ))}
 
                       <button
                         type="button"

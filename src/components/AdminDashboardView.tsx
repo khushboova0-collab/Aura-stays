@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AuthUser } from '../types/stays';
-import { formatDisplayDate } from '../lib/date';
+import { formatDisplayDate, formatRelativeTime } from '../lib/date';
 import { Icon } from './Icon';
 
 interface AdminStats {
@@ -54,6 +54,14 @@ interface AdminBookingRow {
   guestAuthProvider: string;
 }
 
+interface AdminNotification {
+  id: string;
+  title: string;
+  body: string;
+  read: boolean;
+  createdAt: string;
+}
+
 interface AdminDashboardViewProps {
   authUser: AuthUser | null;
   authFetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
@@ -80,6 +88,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [bookings, setBookings] = useState<AdminBookingRow[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [adminNotifications, setAdminNotifications] = useState<AdminNotification[]>([]);
+  const [notifOpen, setNotifOpen] = useState(false);
 
   const loadOverview = useCallback(async () => {
     if (!authUser || authUser.role !== 'admin') return;
@@ -108,9 +118,29 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     }
   }, [authUser, authFetch]);
 
+  const loadNotifications = useCallback(async () => {
+    if (!authUser || authUser.role !== 'admin') return;
+    try {
+      const res = await authFetch('/api/notifications');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data?.notifications)) {
+        setAdminNotifications(data.notifications);
+      }
+    } catch {
+      // Keep existing state if the request is interrupted
+    }
+  }, [authUser, authFetch]);
+
   useEffect(() => {
     void loadOverview();
-  }, [loadOverview]);
+    void loadNotifications();
+  }, [loadOverview, loadNotifications]);
+
+  const handleMarkAllNotificationsRead = async () => {
+    setAdminNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    await authFetch('/api/notifications/read-all', { method: 'PATCH' });
+  };
 
   const handleBookingStatus = async (
     bookingId: string,
@@ -129,6 +159,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       }
       onShowToast(`Booking marked as ${nextStatus}`);
       await loadOverview();
+      void loadNotifications();
     } catch {
       onShowToast('Failed to update booking status');
     } finally {
@@ -247,15 +278,81 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           </p>
         </div>
 
-        <button
-          type="button"
-          disabled={loading}
-          onClick={() => void loadOverview()}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/50 hover:bg-surface-container-low text-xs font-semibold text-on-surface shadow-sm cursor-pointer disabled:opacity-60 self-start sm:self-auto"
-        >
-          <Icon name="refresh" className={`text-[16px] ${loading ? 'animate-spin' : ''}`} />
-          <span>{loading ? 'Refreshing…' : 'Refresh Data'}</span>
-        </button>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <div className="relative">
+            <button
+              type="button"
+              aria-label="Admin notifications"
+              onClick={() => setNotifOpen((v) => !v)}
+              className="relative w-11 h-11 rounded-xl bg-surface-container-lowest border border-outline-variant/50 hover:bg-surface-container-low flex items-center justify-center text-on-surface cursor-pointer"
+            >
+              <Icon name="notifications" className="text-[19px]" />
+              {adminNotifications.some((n) => !n.read) && (
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-error" />
+              )}
+            </button>
+
+            {notifOpen && (
+              <div className="absolute right-0 top-12 w-[320px] sm:w-[360px] bg-surface-container-lowest rounded-2xl shadow-[0_16px_40px_rgba(27,27,30,0.14)] border border-outline-variant/40 overflow-hidden z-50">
+                <div className="px-4 py-3 flex items-center justify-between border-b border-surface-container-high">
+                  <span className="font-display text-base font-semibold text-on-surface">
+                    Admin Alerts
+                  </span>
+                  {adminNotifications.some((n) => !n.read) && (
+                    <button
+                      type="button"
+                      onClick={() => void handleMarkAllNotificationsRead()}
+                      className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+                    >
+                      Mark all read
+                    </button>
+                  )}
+                </div>
+                <div className="max-h-80 overflow-y-auto divide-y divide-surface-container">
+                  {adminNotifications.length === 0 ? (
+                    <p className="px-4 py-6 text-xs text-on-surface-variant text-center">
+                      No notifications yet.
+                    </p>
+                  ) : (
+                    adminNotifications.map((item) => (
+                      <div
+                        key={item.id}
+                        className={`px-4 py-3 flex gap-3 ${!item.read ? 'bg-primary-fixed/20' : ''}`}
+                      >
+                        <div className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center shrink-0 text-primary mt-0.5">
+                          <Icon name="notifications_active" className="text-[16px]" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <p className="text-xs font-semibold text-on-surface truncate">
+                              {item.title}
+                            </p>
+                            <span className="text-[11px] text-outline shrink-0">
+                              {formatRelativeTime(item.createdAt)}
+                            </span>
+                          </div>
+                          <p className="text-xs text-on-surface-variant mt-0.5 leading-relaxed">
+                            {item.body}
+                          </p>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => void loadOverview()}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/50 hover:bg-surface-container-low text-xs font-semibold text-on-surface shadow-sm cursor-pointer disabled:opacity-60"
+          >
+            <Icon name="refresh" className={`text-[16px] ${loading ? 'animate-spin' : ''}`} />
+            <span>{loading ? 'Refreshing…' : 'Refresh Data'}</span>
+          </button>
+        </div>
       </div>
 
       {errorMsg && (

@@ -1,12 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  AuthUser,
-  Booking,
-  FeedbackChannelPreference,
-  RoomOption,
-  SearchParams,
-  Stay,
-} from '../types/stays';
+import { AuthUser, Booking, RoomOption, SearchParams, Stay } from '../types/stays';
 import { formatDisplayDate } from '../lib/date';
 import { Icon } from './Icon';
 import { SafeImage } from './SafeImage';
@@ -27,8 +20,6 @@ export interface CreateBookingInput {
   specialRequest?: string;
   paymentMethod: 'Card' | 'Wallet';
   cardLast4: string;
-  guestPhone?: string;
-  feedbackChannel: FeedbackChannelPreference;
 }
 
 interface BookingModalProps {
@@ -69,8 +60,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const [selectedRoomId, setSelectedRoomId] = useState<string>('');
   const [guestName, setGuestName] = useState('');
   const [guestEmail, setGuestEmail] = useState('');
-  const [guestPhone, setGuestPhone] = useState('');
-  const [feedbackChannel, setFeedbackChannel] = useState<FeedbackChannelPreference>('email');
   const [specialRequest, setSpecialRequest] = useState('');
   const [addTeaCeremony, setAddTeaCeremony] = useState(false);
 
@@ -99,8 +88,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       setPaymentMethod('Card');
       setGuestName(authUser?.name ?? '');
       setGuestEmail(authUser?.email ?? '');
-      setGuestPhone(authUser?.phone ?? '');
-      setFeedbackChannel(authUser?.phone ? 'all' : 'email');
       setCardholderName(authUser?.name ?? '');
     }
   }, [stay, initialRoom, authUser]);
@@ -119,15 +106,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     setErrorMsg(null);
     if (!authUser) {
       onRequireAuth(stay, room);
-      return;
-    }
-    const phoneDigits = guestPhone.replace(/\D/g, '');
-    if ((feedbackChannel === 'sms' || feedbackChannel === 'whatsapp') && phoneDigits.length < 7) {
-      setErrorMsg('Please enter a valid phone number for SMS or WhatsApp feedback.');
-      return;
-    }
-    if (guestPhone.trim() && (phoneDigits.length < 7 || phoneDigits.length > 15)) {
-      setErrorMsg('Phone number should contain 7 to 15 digits (e.g. +81 90-1234-5678).');
       return;
     }
     if (!cardholderName.trim()) {
@@ -178,8 +156,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           (addTeaCeremony ? 'Private Tea Ceremony included' : undefined),
         paymentMethod,
         cardLast4,
-        guestPhone: guestPhone.trim() || undefined,
-        feedbackChannel,
       });
       setConfirmedBooking(created);
       setStep('confirmed');
@@ -618,51 +594,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     </span>
                   )}
                 </label>
-              </div>
-
-              <label className="flex flex-col gap-1">
-                <span className="text-xs font-semibold text-on-surface">
-                  Phone / WhatsApp Number (for Checkout Feedback)
-                </span>
-                <input
-                  type="tel"
-                  placeholder="+81 90-1234-5678"
-                  value={guestPhone}
-                  onChange={(e) => setGuestPhone(e.target.value)}
-                  className="bg-surface-container-low border border-outline-variant/50 rounded-xl px-3.5 py-2.5 text-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-              </label>
-
-              <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-semibold text-on-surface">
-                  Post-Checkout Feedback &amp; Rating Channel
-                </span>
-                <div className="grid grid-cols-4 gap-1.5 p-1 bg-surface-container rounded-xl">
-                  {(
-                    [
-                      { id: 'email', label: 'Email' },
-                      { id: 'sms', label: 'SMS' },
-                      { id: 'whatsapp', label: 'WhatsApp' },
-                      { id: 'all', label: 'All' },
-                    ] as const
-                  ).map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setFeedbackChannel(opt.id)}
-                      className={`py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                        feedbackChannel === opt.id
-                          ? 'bg-surface-container-lowest text-on-surface shadow-sm'
-                          : 'text-on-surface-variant hover:text-on-surface'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-                <span className="text-[11px] text-on-surface-variant">
-                  We&apos;ll send a rating &amp; feedback prompt via this channel when you check out.
-                </span>
               </div>
 
               <label className="flex flex-col gap-1">

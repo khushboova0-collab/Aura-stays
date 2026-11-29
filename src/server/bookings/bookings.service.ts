@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -8,17 +9,13 @@ import crypto from 'node:crypto';
 import { and, desc, eq } from 'drizzle-orm';
 import { db } from '../../db/index.ts';
 import { bookings, reviews, users } from '../../db/schema.ts';
+import { NotificationsService } from '../notifications/notifications.service.ts';
 import { serializeReview } from '../reviews/reviews.service.ts';
 import {
   sendSimulatedBookingConfirmationEmail,
   type SimulatedEmailConfirmation,
 } from './email-confirmation.ts';
-import {
-  normalizePhoneNumber,
-  sendPostCheckoutFeedbackInvites,
-  type FeedbackChannelPreference,
-  type SimulatedFeedbackDispatch,
-} from './feedback-invite.ts';
+import { normalizePhoneNumber, type FeedbackChannelPreference } from './feedback-invite.ts';
 
 export interface BookingUserIdentity {
   id: number;
@@ -94,6 +91,10 @@ function serializeBooking(
 
 @Injectable()
 export class BookingsService {
+  constructor(
+    @Inject(NotificationsService) private readonly notificationsService: NotificationsService
+  ) {}
+
   async listForUser(userId: number) {
     try {
       const rows = await db
@@ -216,6 +217,24 @@ export class BookingsService {
         booking: serialized,
       });
 
+      try {
+        await this.notificationsService.notifyUser(
+          user.id,
+          'booking_created',
+          'Booking Confirmed',
+          `Your stay at ${serialized.stayName} (${serialized.roomName}) is confirmed. Payment of $${totalPaid.toLocaleString()} received.`,
+          serialized.id
+        );
+        await this.notificationsService.notifyAdmins(
+          'booking_created',
+          'New Booking',
+          `${user.name} booked ${serialized.stayName} (${serialized.roomName}) for ${nights} ${nights === 1 ? 'night' : 'nights'} — $${totalPaid.toLocaleString()}.`,
+          serialized.id
+        );
+      } catch (notifyError) {
+        console.error('Failed to create booking notifications:', notifyError);
+      }
+
       return {
         ...serialized,
         emailConfirmation,
@@ -229,12 +248,8 @@ export class BookingsService {
   async checkoutAndSendFeedback(
     user: BookingUserIdentity,
     bookingIdRaw: string,
-    options: { channel?: string; phone?: string; markCompleted?: boolean },
-    appBaseUrl?: string
-  ): Promise<{
-    booking: ReturnType<typeof serializeBooking>;
-    feedbackDispatches: SimulatedFeedbackDispatch[];
-  }> {
+    options: { markCompleted?: boolean } = {}
+  ): Promise<{ booking: ReturnType<typeof serializeBooking> }> {
     const bookingId = Number.parseInt(bookingIdRaw, 10);
     if (!Number.isInteger(bookingId) || bookingId <= 0) {
       throw new BadRequestException('Invalid booking identifier.');
@@ -255,56 +270,37 @@ export class BookingsService {
       throw new BadRequestException('Cancelled reservations cannot be checked out.');
     }
 
-    const rawPhone = typeof options.phone === 'string' ? options.phone.trim() : '';
-    let resolvedPhone =
-      rawPhone ? normalizePhoneNumber(rawPhone) : match.booking.guestPhone ?? user.phone ?? null;
-
-    if (rawPhone && !resolvedPhone) {
-      throw new BadRequestException('Please enter a valid phone number (7–15 digits).');
-    }
-
-    const preference = parseChannelPreference(
-      options.channel,
-      (match.booking.feedbackChannel as FeedbackChannelPreference) || 'email'
-    );
-
-    if ((preference === 'sms' || preference === 'whatsapp') && !resolvedPhone) {
-      throw new BadRequestException(
-        'Please provide a phone number to send an SMS or WhatsApp feedback request.'
-      );
-    }
-
     const nextStatus = options.markCompleted ? 'Completed' : match.booking.status;
 
     const updated = await db
       .update(bookings)
-      .set({
-        status: nextStatus,
-        guestPhone: resolvedPhone,
-        feedbackChannel: preference,
-      })
+      .set({ status: nextStatus })
       .where(and(eq(bookings.id, bookingId), eq(bookings.userId, user.id)))
       .returning();
 
-    if (resolvedPhone && resolvedPhone !== user.phone) {
-      await db.update(users).set({ phone: resolvedPhone }).where(eq(users.id, user.id));
-    }
-
     const serialized = serializeBooking(updated[0], match.review);
 
-    const feedbackDispatches = sendPostCheckoutFeedbackInvites({
-      preference,
-      recipientEmail: user.email,
-      recipientPhone: resolvedPhone,
-      recipientName: user.name,
-      booking: serialized,
-      appBaseUrl,
-    });
+    if (options.markCompleted) {
+      try {
+        await this.notificationsService.notifyUser(
+          user.id,
+          'checkout_completed',
+          'Checked Out — Rate Your Stay',
+          `You've checked out of ${serialized.stayName}. We'd love to hear about your stay!`,
+          serialized.id
+        );
+        await this.notificationsService.notifyAdmins(
+          'checkout_completed',
+          'Guest Checked Out',
+          `${user.name} checked out of ${serialized.stayName} (${serialized.roomName}).`,
+          serialized.id
+        );
+      } catch (notifyError) {
+        console.error('Failed to create checkout notifications:', notifyError);
+      }
+    }
 
-    return {
-      booking: serialized,
-      feedbackDispatches,
-    };
+    return { booking: serialized };
   }
 
   async submitFeedback(

@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -7,16 +8,17 @@ import {
 import { desc, eq } from 'drizzle-orm';
 import { db } from '../../db/index.ts';
 import { bookings, users } from '../../db/schema.ts';
-import {
-  sendPostCheckoutFeedbackInvites,
-  type FeedbackChannelPreference,
-} from '../bookings/feedback-invite.ts';
+import { NotificationsService } from '../notifications/notifications.service.ts';
 
 export type AdminBookingStatus = 'Confirmed' | 'Completed' | 'Cancelled';
 export type AdminUserRole = 'guest' | 'admin';
 
 @Injectable()
 export class AdminService {
+  constructor(
+    @Inject(NotificationsService) private readonly notificationsService: NotificationsService
+  ) {}
+
   async getDashboardOverview() {
     try {
       const [userRows, bookingRows] = await Promise.all([
@@ -190,7 +192,6 @@ export class AdminService {
         throw new NotFoundException('Booking not found.');
       }
 
-      let feedbackDispatches;
       if (nextStatusRaw === 'Completed') {
         const guestRows = await db
           .select()
@@ -199,25 +200,27 @@ export class AdminService {
           .limit(1);
         const guest = guestRows[0];
         if (guest) {
-          feedbackDispatches = sendPostCheckoutFeedbackInvites({
-            preference:
-              (updated[0].feedbackChannel as FeedbackChannelPreference) || 'all',
-            recipientEmail: guest.email,
-            recipientPhone: updated[0].guestPhone ?? guest.phone,
-            recipientName: guest.name,
-            booking: {
-              id: String(updated[0].id),
-              confirmationCode: updated[0].confirmationCode,
-              stayName: updated[0].stayName,
-              roomName: updated[0].roomName,
-              checkIn: updated[0].checkIn,
-              checkOut: updated[0].checkOut,
-            },
-          });
+          try {
+            await this.notificationsService.notifyUser(
+              guest.id,
+              'checkout_completed',
+              'Checked Out — Rate Your Stay',
+              `You've checked out of ${updated[0].stayName}. We'd love to hear about your stay!`,
+              String(updated[0].id)
+            );
+            await this.notificationsService.notifyAdmins(
+              'checkout_completed',
+              'Guest Checked Out',
+              `${guest.name} checked out of ${updated[0].stayName} (${updated[0].roomName}).`,
+              String(updated[0].id)
+            );
+          } catch (notifyError) {
+            console.error('Failed to create checkout notifications:', notifyError);
+          }
         }
       }
 
-      return { id: String(updated[0].id), status: updated[0].status, feedbackDispatches };
+      return { id: String(updated[0].id), status: updated[0].status };
     } catch (error) {
       if (error instanceof NotFoundException) throw error;
       console.error('Database error updating booking status:', error);

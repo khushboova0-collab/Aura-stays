@@ -21,16 +21,20 @@ import {
   STAYS_DATA,
 } from './data/stays';
 import { useNearbyPlacesSearch } from './hooks/useNearbyPlacesSearch';
-import { addDaysISO, DEFAULT_CHECK_IN_TIME, formatDisplayDate, todayISO } from './lib/date';
+import {
+  addDaysISO,
+  DEFAULT_CHECK_IN_TIME,
+  formatDisplayDate,
+  formatRelativeTime,
+  todayISO,
+} from './lib/date';
 import {
   ActiveTab,
   Booking,
-  FeedbackChannelPreference,
   FilterState,
   NotificationItem,
   RoomOption,
   SearchParams,
-  SimulatedFeedbackDispatch,
   SortOption,
   Stay,
 } from './types/stays';
@@ -226,7 +230,32 @@ function AuraStaysShell({ hasMapsApiKey }: { hasMapsApiKey: boolean }) {
     }
   }, [initialFeedbackBookingId, authUser]);
 
-  // Sync bookings & favorites from PostgreSQL whenever signed in
+  const refetchNotifications = useCallback(async () => {
+    if (!authToken) return;
+    try {
+      const res = await authFetch('/api/notifications');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!Array.isArray(data?.notifications)) return;
+      const serverItems: NotificationItem[] = data.notifications.map(
+        (n: { id: string; title: string; body: string; read: boolean; createdAt: string }) => ({
+          id: `srv-${n.id}`,
+          title: n.title,
+          body: n.body,
+          time: formatRelativeTime(n.createdAt),
+          unread: !n.read,
+        })
+      );
+      setNotifications((prev) => [
+        ...serverItems,
+        ...prev.filter((n) => !n.id.startsWith('srv-')),
+      ]);
+    } catch {
+      // Keep existing state if the request is interrupted
+    }
+  }, [authToken, authFetch]);
+
+  // Sync bookings, favorites & notifications from PostgreSQL whenever signed in
   useEffect(() => {
     if (!authToken) {
       setBookings([]);
@@ -252,6 +281,9 @@ function AuraStaysShell({ hasMapsApiKey }: { hasMapsApiKey: boolean }) {
             setFavorites(favData.stayIds);
           }
         }
+        if (!cancelled) {
+          await refetchNotifications();
+        }
       } catch {
         // Keep existing state if sync request is interrupted
       }
@@ -260,7 +292,7 @@ function AuraStaysShell({ hasMapsApiKey }: { hasMapsApiKey: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, [authToken, authFetch]);
+  }, [authToken, authFetch, refetchNotifications]);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -662,19 +694,7 @@ function AuraStaysShell({ hasMapsApiKey }: { hasMapsApiKey: boolean }) {
     const recipientEmail = created.emailConfirmation?.to ?? authUser?.email;
 
     setBookings((prev) => [created, ...prev]);
-    setNotifications((prev) => [
-      {
-        id: `notif-${Date.now()}`,
-        title: `Confirmed: ${created.stayName}`,
-        body: recipientEmail
-          ? `Code ${created.confirmationCode} (${formatDisplayDate(created.checkIn)}–${formatDisplayDate(created.checkOut)}). Confirmation email sent to ${recipientEmail}.`
-          : `Code ${created.confirmationCode} for ${formatDisplayDate(created.checkIn)}–${formatDisplayDate(created.checkOut)}.`,
-        time: 'Just now',
-        unread: true,
-        stayId: created.stayId,
-      },
-      ...prev,
-    ]);
+    void refetchNotifications();
 
     if (recipientEmail) {
       showToast(`Confirmation email sent to ${recipientEmail}`);
@@ -702,63 +722,21 @@ function AuraStaysShell({ hasMapsApiKey }: { hasMapsApiKey: boolean }) {
   };
 
   const handleCheckoutAndRequestFeedback = async (
-    bookingId: string,
-    opts: { channel: FeedbackChannelPreference; phone?: string }
-  ): Promise<{ booking: Booking; feedbackDispatches: SimulatedFeedbackDispatch[] }> => {
+    bookingId: string
+  ): Promise<{ booking: Booking }> => {
     const res = await authFetch(`/api/bookings/${encodeURIComponent(bookingId)}/checkout`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(opts),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(
-        typeof data?.message === 'string'
-          ? data.message
-          : 'Unable to complete checkout and send feedback invite.'
-      );
+      throw new Error(typeof data?.message === 'string' ? data.message : 'Unable to check out.');
     }
     const updatedBooking = data.booking as Booking;
-    const feedbackDispatches = (data.feedbackDispatches ?? []) as SimulatedFeedbackDispatch[];
 
     setBookings((prev) => prev.map((b) => (b.id === bookingId ? updatedBooking : b)));
-    const channelsSummary = feedbackDispatches.map((d) => d.channel.toUpperCase()).join(' / ');
-    setNotifications((prev) => [
-      {
-        id: `notif-fb-${Date.now()}`,
-        title: `Checked out: ${updatedBooking.stayName}`,
-        body: `Feedback & rating invite sent via ${channelsSummary || 'Email'}.`,
-        time: 'Just now',
-        unread: true,
-        stayId: updatedBooking.stayId,
-      },
-      ...prev,
-    ]);
-    showToast(`Checked out! Feedback invite sent via ${channelsSummary || 'Email'}`);
-    return { booking: updatedBooking, feedbackDispatches };
-  };
-
-  const handleSendFeedbackInvite = async (
-    bookingId: string,
-    opts: { channel: FeedbackChannelPreference; phone?: string }
-  ): Promise<{ booking: Booking; feedbackDispatches: SimulatedFeedbackDispatch[] }> => {
-    const res = await authFetch(`/api/bookings/${encodeURIComponent(bookingId)}/feedback-invite`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(opts),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(
-        typeof data?.message === 'string' ? data.message : 'Unable to send feedback invite.'
-      );
-    }
-    const updatedBooking = data.booking as Booking;
-    const feedbackDispatches = (data.feedbackDispatches ?? []) as SimulatedFeedbackDispatch[];
-    setBookings((prev) => prev.map((b) => (b.id === bookingId ? updatedBooking : b)));
-    const channelsSummary = feedbackDispatches.map((d) => d.channel.toUpperCase()).join(' / ');
-    showToast(`Feedback link sent via ${channelsSummary || 'Email'}`);
-    return { booking: updatedBooking, feedbackDispatches };
+    void refetchNotifications();
+    showToast(`Checked out of ${updatedBooking.stayName}`);
+    return { booking: updatedBooking };
   };
 
   const handleSubmitFeedback = async (
@@ -812,9 +790,12 @@ function AuraStaysShell({ hasMapsApiKey }: { hasMapsApiKey: boolean }) {
         activeTab={activeTab}
         onSelectTab={(tab) => navigateToTab(tab)}
         notifications={notifications}
-        onMarkAllRead={() =>
-          setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
-        }
+        onMarkAllRead={() => {
+          setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+          if (authToken) {
+            void authFetch('/api/notifications/read-all', { method: 'PATCH' });
+          }
+        }}
         onSelectNotificationStay={(stayId) => {
           if (stayId) {
             const target = STAYS_DATA.find((s) => s.id === stayId);
@@ -1246,7 +1227,6 @@ function AuraStaysShell({ hasMapsApiKey }: { hasMapsApiKey: boolean }) {
             authUser={authUser}
             onCancelBooking={(id) => void handleCancelBooking(id)}
             onCheckoutAndRequestFeedback={handleCheckoutAndRequestFeedback}
-            onSendFeedbackInvite={handleSendFeedbackInvite}
             onSubmitFeedback={handleSubmitFeedback}
             initialFeedbackBookingId={initialFeedbackBookingId}
             onClearInitialFeedback={() => setInitialFeedbackBookingId(null)}
