@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "surface": "#fbf8fc", "tertiary-fixed": "#f5decd", "secondary-container": "#a1f0c6", "on-secondary": "#ffffff", "on-error": "#ffffff", "background": "#fbf8fc", "surface-container-low": "#f6f2f7", "error-container": "#ffdad6", "on-background": "#1b1b1e", "surface-container-highest": "#e4e1e6", "on-tertiary-fixed-variant": "#534437", "on-tertiary": "#ffffff", "on-error-container": "#93000a", "on-surface": "#1b1b1e", "tertiary-fixed-dim": "#d8c3b2", "inverse-on-surface": "#f3f0f4", "on-tertiary-container": "#fff7f4", "primary-fixed": "#ffdad4", "surface-variant": "#e4e1e6", "outline-variant": "#e0bfb9", "on-primary-container": "#fff7f6", "on-secondary-fixed": "#002113", "primary-fixed-dim": "#ffb4a7", "secondary-fixed": "#a4f3c8", "surface-bright": "#fbf8fc", "outline": "#8c716c", "on-tertiary-fixed": "#25190f", "on-primary-fixed-variant": "#8b1a0d", "inverse-surface": "#303033", "primary-container": "#c84634", "surface-container": "#f0edf1", "surface-tint": "#ac3223", "on-primary": "#ffffff", "on-secondary-container": "#1e704e", "on-secondary-fixed-variant": "#005235", "primary": "#a62e1f", "surface-container-high": "#eae7eb", "on-primary-fixed": "#400100", "error": "#ba1a1a", "tertiary-container": "#816f61", "on-surface-variant": "#59413d", "tertiary": "#675749", "secondary-fixed-dim": "#88d7ad", "inverse-primary": "#ffb4a7", "surface-dim": "#dcd9dd", "secondary": "#176b4a", "surface-container-lowest": "#ffffff" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "gutter": "1rem", "space-sm": "0.5rem", "space-xl": "2.25rem", "space-md": "1rem", "margin-mobile": "1rem", "margin": "1.5rem", "gutter-mobile": "0.75rem", "space-xs": "0.25rem", "space-lg": "1.5rem" }, fontFamily: { "label-lg": ["Plus Jakarta Sans"], "headline-md": ["Playfair Display"], "body-sm": ["Plus Jakarta Sans"], "display": ["Playfair Display"], "body-md": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "label-caps": ["Plus Jakarta Sans"], "headline-lg": ["Playfair Display"], "headline-lg-mobile": ["Playfair Display"], "body-lg": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"] }, fontSize: { "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }], "display": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "label-caps": ["11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }], "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }] } } } }</script><style>@layer base { html, body { width: 100%; margin: 0; padding: 0; min-height: 100%; } .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); } .pt-safe { padding-top: env(safe-area-inset-top, 0px); } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface antialiased flex flex-col min-h-screen selection:bg-primary-fixed selection:text-on-primary-fixed"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(27,27,30,0.04)]"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="Aura Stays Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDlSly9sdrbUfM8EFu0Od4euJkSteihXMsop6BmnBqoW8k1ecwQyjRUb9Ev0jWISP51KW4-QI_6N1K5XXhGbtaRn9mei89M6o6V7xfXbVwJ2ZiPw3cwm6jO04NsNBco85-rModJ7-AIcBd0flQ-GGzPMpx8zd8FHve6DZ69gdTctyrkIxqTTLXUZGZDJH2gJl0Ec1XPZ1YomQzyyHSdG3jeGfM4JISezJE1hhD81tZgkw"/><span class="font-headline-md text-headline-md text-on-surface tracking-tight hidden xs:inline-block">Aura Stays</span><span class="font-label-md text-label-md text-on-surface-variant font-medium ml-space-xs">| Explore</span></div><div class="flex items-center gap-space-sm"><button class="w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors text-on-surface"><span class="material-symbols-outlined text-[22px]">notifications</span></button><div class="w-8 h-8 rounded-full ring-2 ring-surface-container-highest overflow-hidden flex-shrink-0"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAIRIdIm5AXk0-q6ChhUdvHZqRbN-K782n25NJVvQqQoMuI7-wCECirjOtn0QjhkNqSneQZdOUmoRDYb5llue9a29pllzXN7C_sK4w2cjPRhaJmw8nkohW1yRXSSBCXPe4jn6_JKow-an7MSEo22GsoZUYwW-aZgjmE5EdM63hdHE_kMJTV1TbhgsjIdURgUvC6-_MIXJfu9thYus35s2GaYB4q-ZSTwA0zrUgvnOHp"/></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full relative">
+<!-- Top Search Context Bar -->
+<section class="sticky top-0 z-30 bg-surface/95 backdrop-blur-md px-margin py-space-sm shadow-sm">
+<div class="flex items-center gap-space-sm bg-surface-container-lowest rounded-xl p-space-sm shadow-[0_4px_16px_rgba(27,27,30,0.04)]">
+<button aria-label="Edit Search Destination" class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-primary transition-transform active:scale-95 flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</button>
+<div class="flex flex-col min-w-0 flex-1">
+<span class="font-label-lg text-label-lg text-on-surface truncate">Kyoto, Japan</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Oct 14–19 • 2 Guests, 1 Room</span>
+</div>
+<button aria-label="Toggle map view" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface hover:bg-surface-container-highest transition-colors flex-shrink-0" id="mapToggleBtn">
+<span class="material-symbols-outlined text-[16px] text-primary">map</span>
+<span class="font-label-md text-label-md">Map</span>
+</button>
+</div>
+<!-- Scrollable Filter Chips -->
+<div class="flex items-center gap-space-xs overflow-x-auto pt-space-sm pb-1 -mx-margin px-margin no-scrollbar">
+<button class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label-md text-label-md flex-shrink-0 shadow-sm active:scale-95 transition-transform" id="openFilterModal">
+<span class="material-symbols-outlined text-[16px]">tune</span>
+<span>Filters (3)</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-highest text-on-surface font-label-md text-label-md flex-shrink-0 active:scale-95 transition-all">
+<span>Under $350</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">close</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-highest text-on-surface font-label-md text-label-md flex-shrink-0 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.5+</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">close</span>
+</button>
+<button class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex-shrink-0 shadow-sm transition-colors">
+<span>Free cancellation</span>
+</button>
+<button class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex-shrink-0 shadow-sm transition-colors">
+<span>Boutique &amp; Spa</span>
+</button>
+<button class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex-shrink-0 shadow-sm transition-colors">
+<span>Breakfast included</span>
+</button>
+<button class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex-shrink-0 shadow-sm transition-colors">
+<span class="material-symbols-outlined text-[14px] text-secondary">verified</span>
+<span>Superhost</span>
+</button>
+</div>
+</section>
+<!-- Results Metadata & Interactive Controls -->
+<div class="px-margin pt-space-md pb-space-sm flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<div>
+<p class="font-headline-sm text-headline-sm text-on-surface">84 curated stays</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Traditional machiya to modern sanctuary retreats</p>
+</div>
+<button class="flex items-center gap-1 text-on-surface font-label-md text-label-md bg-surface-container-lowest px-3 py-1.5 rounded-lg shadow-sm">
+<span>Recommended</span>
+<span class="material-symbols-outlined text-[16px]">expand_more</span>
+</button>
+</div>
+<!-- Toggle row -->
+<div class="flex items-center justify-between bg-surface-container-low px-space-md py-2 rounded-xl mt-space-xs">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-tertiary">receipt_long</span>
+<span class="font-body-sm text-body-sm text-on-surface">Display total price with taxes &amp; fees</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" id="taxToggle" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+<!-- Property Cards List -->
+<div class="px-margin flex flex-col gap-space-lg pt-space-xs pb-space-xl">
+<!-- Card 1: The Celestine Higashiyama Kyoto -->
+<article class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-[0_8px_24px_-4px_rgba(27,27,30,0.06)] flex flex-col group transition-all duration-300">
+<!-- Media Carousel Slot -->
+<div class="relative w-full aspect-[16/10] overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" data-alt="Serene Japanese luxury boutique hotel courtyard in Higashiyama Kyoto featuring dark oiled cedar architecture, traditional moss rock garden, glowing warm paper lanterns at dusk, peaceful reflection pond, warm ambient lighting, highly detailed architectural photography in editorial style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3B4MSlEItJB6l57nIE2GukcmWLjurqbd3lOXZwP21rHbpWdIWKeYgC3bzvTCMwvR0qjrf_QPDsArc6YwahZu9b0ZIrW9VBA-cJ_9Tbns--oYkxed_vjjn9PEspAb_gCJsO87wCeNMefvP7V4f3K3xWgPLfv2XMMHqwtzuH3CNCjifIJGEM4CzMaW2fa_26WH56SDGdKLlRIx9xb2wFsIobnxP1UvygMjpI6nhZvKt"/>
+<!-- Top Media Badges -->
+<div class="absolute top-3 left-3 flex flex-wrap gap-1.5 items-center z-10">
+<span class="flex items-center gap-1 bg-surface-container-lowest/90 backdrop-blur-md px-2.5 py-1 rounded-md text-primary font-label-caps text-label-caps uppercase tracking-wider shadow-sm">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+            Aura Select
+          </span>
+<span class="bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-md font-label-caps text-label-caps flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[12px]">verified</span>
+            Free cancel
+          </span>
+</div>
+<!-- Wishlist Button -->
+<button aria-label="Save to favorites" class="wishlist-btn absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/85 backdrop-blur-md flex items-center justify-center text-primary shadow-sm hover:scale-110 active:scale-95 transition-all z-10">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</button>
+<!-- Carousel Pagination Dots -->
+<div class="absolute bottom-3 right-3 bg-inverse-surface/70 backdrop-blur-sm px-2 py-0.5 rounded-full text-inverse-on-surface font-label-caps text-label-caps tracking-widest z-10">
+          1/6
+        </div>
+</div>
+<!-- Card Details -->
+<div class="p-space-md flex flex-col gap-space-xs">
+<div class="flex items-start justify-between gap-2">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface tracking-tight">The Celestine Higashiyama</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[15px] text-tertiary">location_on</span>
+              Higashiyama Ward • 450m to Kiyomizu-dera
+            </p>
+</div>
+<div class="flex flex-col items-end flex-shrink-0">
+<div class="flex items-center gap-1 bg-surface-container-high px-2 py-1 rounded-lg">
+<span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md text-on-surface">4.92</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">(328)</span>
+</div>
+</div>
+<!-- Curated Amenities Highlights -->
+<div class="flex flex-wrap items-center gap-space-xs pt-1">
+<span class="flex items-center gap-1 bg-surface-container px-2 py-1 rounded-md font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-tertiary">hot_tub</span>
+            Onsen Spa
+          </span>
+<span class="flex items-center gap-1 bg-surface-container px-2 py-1 rounded-md font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-tertiary">yard</span>
+            Tea Garden
+          </span>
+<span class="flex items-center gap-1 bg-surface-container px-2 py-1 rounded-md font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-tertiary">restaurant</span>
+            Michelin Dining
+          </span>
+</div>
+<!-- Scarcity Note -->
+<div class="flex items-center gap-1.5 text-primary text-label-caps font-label-caps pt-1">
+<span class="material-symbols-outlined text-[14px]">alarm</span>
+<span>Only 2 rooms left at this rate</span>
+</div>
+<!-- Pricing Footer -->
+<div class="pt-space-xs flex items-baseline justify-between">
+<div>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">$310</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">/ night</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">$1,550 total for 5 nights</p>
+</div>
+<button class="bg-primary text-on-primary font-label-lg text-label-lg px-4 py-2.5 rounded-lg active:scale-95 transition-all shadow-sm">
+            Reserve
+          </button>
+</div>
+</div>
+</article>
+<!-- Card 2: Sowaka Heritage Ryokan & Villas -->
+<article class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-[0_8px_24px_-4px_rgba(27,27,30,0.06)] flex flex-col group transition-all duration-300">
+<!-- Media Carousel Slot -->
+<div class="relative w-full aspect-[16/10] overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" data-alt="Intimate traditional luxury ryokan villa interior in Gion Kyoto with tatami mats, fine wooden lattice shoji screens, steaming private aromatic cypress cedar wood bath, private tranquil inner bamboo garden, soft natural daylight, minimalist wabi-sabi atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAopQm9pwoC7U-xhpJJ7qbLWWvytPUapayz8skz7vX6rA2FYnzZz_iXR9Hf2tH9UKo5Y2S7gTuw4X3YMzq9jgOQVtkg_tLXfFSu2mdZZSLgFvhuLQ5x2zFBIzi_pZWQ2H_zony6JiUFNhW4c-unEnbxGBwd0s9OG3p86migGRHNaLw41cBUUYPkFOlQ8_eJwfK9ETlRADk2GMVgQickgATob2mzSEQOnHpA50RHxrOf"/>
+<!-- Badges -->
+<div class="absolute top-3 left-3 flex flex-wrap gap-1.5 items-center z-10">
+<span class="flex items-center gap-1 bg-surface-container-lowest/90 backdrop-blur-md px-2.5 py-1 rounded-md text-on-surface font-label-caps text-label-caps uppercase tracking-wider shadow-sm">
+<span class="material-symbols-outlined text-[13px] text-tertiary">recommend</span>
+            Guest Favorite
+          </span>
+<span class="bg-primary-fixed text-on-primary-fixed-variant px-2 py-0.5 rounded-md font-label-caps text-label-caps flex items-center gap-1 shadow-sm">
+            14% Off
+          </span>
+</div>
+<button aria-label="Save to favorites" class="wishlist-btn absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/85 backdrop-blur-md flex items-center justify-center text-on-surface-variant hover:text-primary shadow-sm hover:scale-110 active:scale-95 transition-all z-10">
+<span class="material-symbols-outlined text-[20px]">favorite</span>
+</button>
+<div class="absolute bottom-3 right-3 bg-inverse-surface/70 backdrop-blur-sm px-2 py-0.5 rounded-full text-inverse-on-surface font-label-caps text-label-caps tracking-widest z-10">
+          1/8
+        </div>
+</div>
+<!-- Card Details -->
+<div class="p-space-md flex flex-col gap-space-xs">
+<div class="flex items-start justify-between gap-2">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface tracking-tight">Sowaka Heritage Ryokan</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[15px] text-tertiary">location_on</span>
+              Gion District • 200m from Yasaka Shrine
+            </p>
+</div>
+<div class="flex flex-col items-end flex-shrink-0">
+<div class="flex items-center gap-1 bg-surface-container-high px-2 py-1 rounded-lg">
+<span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md text-on-surface">4.96</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">(194)</span>
+</div>
+</div>
+<!-- Amenities -->
+<div class="flex flex-wrap items-center gap-space-xs pt-1">
+<span class="flex items-center gap-1 bg-surface-container px-2 py-1 rounded-md font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-tertiary">bathtub</span>
+            Cedar Bath
+          </span>
+<span class="flex items-center gap-1 bg-surface-container px-2 py-1 rounded-md font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-tertiary">bakery_dining</span>
+            Kaiseki Breakfast
+          </span>
+<span class="flex items-center gap-1 bg-surface-container px-2 py-1 rounded-md font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-tertiary">deck</span>
+            Courtyard
+          </span>
+</div>
+<!-- Cancellation Note -->
+<p class="font-body-sm text-body-sm text-secondary flex items-center gap-1 pt-1">
+<span class="material-symbols-outlined text-[15px]">check_circle</span>
+          Free cancellation up to 48 hrs before check-in
+        </p>
+<!-- Pricing Footer -->
+<div class="pt-space-xs flex items-baseline justify-between">
+<div>
+<div class="flex items-baseline gap-1.5">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">$445</span>
+<span class="font-body-sm text-body-sm text-outline line-through">$520</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">/ night</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">$2,225 total • Incl. fees</p>
+</div>
+<button class="bg-primary text-on-primary font-label-lg text-label-lg px-4 py-2.5 rounded-lg active:scale-95 transition-all shadow-sm">
+            Reserve
+          </button>
+</div>
+</div>
+</article>
+<!-- Card 3: Ace Hotel Kyoto & Cultural Hub -->
+<article class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-[0_8px_24px_-4px_rgba(27,27,30,0.06)] flex flex-col group transition-all duration-300">
+<!-- Media Carousel Slot -->
+<div class="relative w-full aspect-[16/10] overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" data-alt="Modern Japanese-Western fusion hotel suite designed by Kengo Kuma in Kyoto with rich wood finishes, custom vinyl record player turntable corner, bespoke textile wall hangings, expansive industrial-chic windows overlooking historic brick courtyard, golden hour illumination." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCnh-g0K6ZAn2yxeD0MK0tsIIxTN01Vgm-kVnS0QfTke6-jxMfMxx76Os2otvOFPgFWIvprf1TJ29JsWTCvaAqpJ2a3BMqBVvwK_YWTnCl_S_aZKIN_fiNwr_uCPNWUwmDuaudbik3J2uBsSKevENQBUge_VV2lJFgN7_8DrVjf15knh8uVnZRGPO3-xk7quy_ZECz6jfEvrDevJ7Shr2zB4FUaCzGeuMgrB2tEdorF"/>
+<!-- Badges -->
+<div class="absolute top-3 left-3 flex flex-wrap gap-1.5 items-center z-10">
+<span class="flex items-center gap-1 bg-surface-container-lowest/90 backdrop-blur-md px-2.5 py-1 rounded-md text-on-surface font-label-caps text-label-caps uppercase tracking-wider shadow-sm">
+<span class="material-symbols-outlined text-[13px] text-tertiary">palette</span>
+            Design Award
+          </span>
+</div>
+<button aria-label="Save to favorites" class="wishlist-btn absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/85 backdrop-blur-md flex items-center justify-center text-on-surface-variant hover:text-primary shadow-sm hover:scale-110 active:scale-95 transition-all z-10">
+<span class="material-symbols-outlined text-[20px]">favorite</span>
+</button>
+<div class="absolute bottom-3 right-3 bg-inverse-surface/70 backdrop-blur-sm px-2 py-0.5 rounded-full text-inverse-on-surface font-label-caps text-label-caps tracking-widest z-10">
+          1/12
+        </div>
+</div>
+<!-- Card Details -->
+<div class="p-space-md flex flex-col gap-space-xs">
+<div class="flex items-start justify-between gap-2">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface tracking-tight">Ace Hotel Kyoto</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[15px] text-tertiary">subway</span>
+              Nakagyo Ward • Direct Subway Karasuma Oike
+            </p>
+</div>
+<div class="flex flex-col items-end flex-shrink-0">
+<div class="flex items-center gap-1 bg-surface-container-high px-2 py-1 rounded-lg">
+<span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md text-on-surface">4.85</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">(512)</span>
+</div>
+</div>
+<!-- Amenities -->
+<div class="flex flex-wrap items-center gap-space-xs pt-1">
+<span class="flex items-center gap-1 bg-surface-container px-2 py-1 rounded-md font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-tertiary">album</span>
+            Vinyl Player
+          </span>
+<span class="flex items-center gap-1 bg-surface-container px-2 py-1 rounded-md font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-tertiary">local_bar</span>
+            Rooftop Lounge
+          </span>
+<span class="flex items-center gap-1 bg-surface-container px-2 py-1 rounded-md font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-tertiary">pedal_bike</span>
+            Free Bicycles
+          </span>
+</div>
+<!-- Pricing Footer -->
+<div class="pt-space-xs flex items-baseline justify-between">
+<div>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">$265</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">/ night</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">$1,325 total for 5 nights</p>
+</div>
+<button class="bg-primary text-on-primary font-label-lg text-label-lg px-4 py-2.5 rounded-lg active:scale-95 transition-all shadow-sm">
+            Reserve
+          </button>
+</div>
+</div>
+</article>
+</div>
+<!-- Floating Floating Action Pill (Quick Map / Filters CTA) -->
+<aside class="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 flex items-center bg-inverse-surface text-inverse-on-surface rounded-full shadow-[0_12px_32px_rgba(27,27,30,0.25)] p-1.5 gap-1 backdrop-blur-md">
+<button class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full hover:bg-white/10 active:scale-95 transition-all text-inverse-on-surface font-label-md text-label-md" id="floatingFilterBtn">
+<span class="material-symbols-outlined text-[16px]">tune</span>
+<span>Filters • 3</span>
+</button>
+<div class="w-px h-4 bg-white/20"></div>
+<button class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full hover:bg-white/10 active:scale-95 transition-all text-inverse-on-surface font-label-md text-label-md" id="floatingMapBtn">
+<span class="material-symbols-outlined text-[16px]">map</span>
+<span>Map View</span>
+</button>
+</aside>
+<!-- Interactive Map View Overlay Tray (Toggled) -->
+<div class="fixed inset-x-0 bottom-0 top-16 z-40 bg-surface transform translate-y-full transition-transform duration-300 ease-in-out flex flex-col hidden" id="mapDrawer">
+<div class="px-margin py-3 flex items-center justify-between bg-surface-container-lowest shadow-sm z-10">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">explore</span>
+<span class="font-label-lg text-label-lg text-on-surface">Kyoto Neighborhoods</span>
+</div>
+<button aria-label="Close map" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface" id="closeMapBtn">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="flex-1 w-full relative">
+<div class="w-full h-full bg-cover bg-center" data-location="Kyoto, Japan" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDfcADIbnWmFo9bEPJ1dRSwIWcdb8pZCcvPPhn9FpCTFoiX2LNXFM7IyTu0oQZJ-npxvlOhSDSBh6dKwA-rn78LDIk8cVhx5QN_oOsA345BcPWjvGd7KN2Zv51Bwg3PrvwlcX9PYShMJi81dvOn9Q-d6m6bt9M_fQSeiPecUhStmH5eLY_nZ-XyEUWCdlwjYD3W4DxpdqhAs9C2Ci3lX2NrpH2hqEsS65da0HpN_nZ7')"></div>
+<!-- Interactive Map Pin Badges on Map -->
+<div class="absolute top-1/4 left-1/3 bg-primary text-on-primary px-2.5 py-1 rounded-full font-label-caps text-label-caps shadow-lg flex items-center gap-1 cursor-pointer transform -translate-x-1/2 -translate-y-1/2 hover:scale-110 transition-transform">
+<span>$310</span>
+</div>
+<div class="absolute top-1/2 right-1/4 bg-inverse-surface text-inverse-on-surface px-2.5 py-1 rounded-full font-label-caps text-label-caps shadow-lg flex items-center gap-1 cursor-pointer transform -translate-x-1/2 -translate-y-1/2 hover:scale-110 transition-transform">
+<span>$445</span>
+</div>
+<div class="absolute bottom-1/3 left-1/2 bg-inverse-surface text-inverse-on-surface px-2.5 py-1 rounded-full font-label-caps text-label-caps shadow-lg flex items-center gap-1 cursor-pointer transform -translate-x-1/2 -translate-y-1/2 hover:scale-110 transition-transform">
+<span>$265</span>
+</div>
+<!-- Bottom Card Slider Preview in Map -->
+<div class="absolute bottom-6 inset-x-margin bg-surface-container-lowest/95 backdrop-blur-md p-space-sm rounded-xl shadow-xl flex items-center gap-3">
+<div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Higashiyama boutique hotel garden corner Kyoto" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDiCWTmZwPPMvQXmrCJnTSMH0E1kNke-MYtk-ncnlf-b2XIoRu9dXjawNCUI1i7v3qeYmMXvn_6MdFGs9Kj4hWUoG6NWA2pV6hKEM123gGQwKeJMny8tDeYKDIr99TGufu2Fsfg72OL2G1QXItF74h0Yxp8A_WZS-nvwW50SEaP45YQq4BT1ODKZGGyD7Ff1-s1HnXFYjeuPHBcisAthbpDnHIrQrmIQ8mJpMAcBzJe"/>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate">The Celestine Higashiyama</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Higashiyama • ★ 4.92</p>
+<p class="font-label-lg text-label-lg text-primary">$310 <span class="font-body-sm text-on-surface-variant font-normal">/ night</span></p>
+</div>
+</div>
+</div>
+</div>
+<!-- Filter Bottom Sheet Modal -->
+<div class="fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-sm transition-opacity duration-300 opacity-0 pointer-events-none flex items-end" id="filterModal">
+<div class="w-full bg-surface-container-lowest rounded-t-3xl max-h-[751px] flex flex-col shadow-2xl transform translate-y-full transition-transform duration-300" id="filterModalContent">
+<!-- Drag handle & Header -->
+<div class="pt-3 pb-2 px-margin flex flex-col items-center relative">
+<div class="w-10 h-1 bg-surface-container-highest rounded-full mb-3"></div>
+<div class="flex items-center justify-between w-full">
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" id="resetFiltersBtn">
+            Reset all
+          </button>
+<span class="font-headline-sm text-headline-sm text-on-surface">Refine Stays</span>
+<button aria-label="Close filters" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface" id="closeFilterModal">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+<!-- Scrollable Filter Content -->
+<div class="overflow-y-auto px-margin py-space-sm flex flex-col gap-space-lg">
+<!-- Section: Price Range -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex justify-between items-baseline">
+<span class="font-label-lg text-label-lg text-on-surface">Nightly Budget</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Avg: $320/night</span>
+</div>
+<!-- Price Histogram / Visualizer Representation -->
+<div class="flex items-end gap-1 h-14 pt-4 px-2">
+<div class="flex-1 bg-surface-container-high rounded-t-sm h-3"></div>
+<div class="flex-1 bg-surface-container-high rounded-t-sm h-6"></div>
+<div class="flex-1 bg-primary-fixed-dim rounded-t-sm h-10"></div>
+<div class="flex-1 bg-primary rounded-t-sm h-14"></div>
+<div class="flex-1 bg-primary rounded-t-sm h-11"></div>
+<div class="flex-1 bg-primary rounded-t-sm h-8"></div>
+<div class="flex-1 bg-surface-container-high rounded-t-sm h-4"></div>
+<div class="flex-1 bg-surface-container-high rounded-t-sm h-2"></div>
+</div>
+<!-- Dual Pill Price Box -->
+<div class="grid grid-cols-2 gap-space-sm mt-1">
+<div class="bg-surface-container-low p-2.5 rounded-xl">
+<span class="font-body-sm text-body-sm text-on-surface-variant block">Minimum</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">$120</span>
+</div>
+<div class="bg-surface-container-low p-2.5 rounded-xl">
+<span class="font-body-sm text-body-sm text-on-surface-variant block">Maximum</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">$350</span>
+</div>
+</div>
+</div>
+<!-- Section: Property Type -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-lg text-label-lg text-on-surface">Property Architecture</span>
+<div class="grid grid-cols-2 gap-space-xs">
+<button class="type-pill flex items-center gap-2 p-3 rounded-xl bg-surface-container text-on-surface text-left transition-colors">
+<span class="material-symbols-outlined text-primary text-[20px]">apartment</span>
+<div>
+<p class="font-label-md text-label-md">Boutique Hotel</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">42 stays</p>
+</div>
+</button>
+<button class="type-pill flex items-center gap-2 p-3 rounded-xl bg-primary text-on-primary text-left transition-colors">
+<span class="material-symbols-outlined text-[20px]">villa</span>
+<div>
+<p class="font-label-md text-label-md">Luxury Ryokan</p>
+<p class="font-body-sm text-body-sm opacity-80">28 stays</p>
+</div>
+</button>
+<button class="type-pill flex items-center gap-2 p-3 rounded-xl bg-surface-container text-on-surface text-left transition-colors">
+<span class="material-symbols-outlined text-primary text-[20px]">cottage</span>
+<div>
+<p class="font-label-md text-label-md">Heritage Machiya</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">11 stays</p>
+</div>
+</button>
+<button class="type-pill flex items-center gap-2 p-3 rounded-xl bg-surface-container text-on-surface text-left transition-colors">
+<span class="material-symbols-outlined text-primary text-[20px]">domain</span>
+<div>
+<p class="font-label-md text-label-md">Design Studio</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">3 stays</p>
+</div>
+</button>
+</div>
+</div>
+<!-- Section: Guest Rating -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-lg text-label-lg text-on-surface">Guest Experience Rating</span>
+<div class="grid grid-cols-4 gap-2">
+<button class="py-2 rounded-full font-label-md text-label-md bg-surface-container text-on-surface text-center">Any</button>
+<button class="py-2 rounded-full font-label-md text-label-md bg-surface-container text-on-surface text-center">4.0+</button>
+<button class="py-2 rounded-full font-label-md text-label-md bg-inverse-surface text-inverse-on-surface text-center">4.5+</button>
+<button class="py-2 rounded-full font-label-md text-label-md bg-surface-container text-on-surface text-center">4.8+</button>
+</div>
+</div>
+<!-- Section: Amenities -->
+<div class="flex flex-col gap-space-xs pb-4">
+<span class="font-label-lg text-label-lg text-on-surface">Atmosphere &amp; Amenities</span>
+<div class="flex flex-wrap gap-2">
+<label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container cursor-pointer select-none text-on-surface">
+<input checked="" class="accent-primary w-4 h-4 rounded" type="checkbox"/>
+<span class="font-body-md text-body-md">Natural Onsen Bath</span>
+</label>
+<label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container cursor-pointer select-none text-on-surface">
+<input checked="" class="accent-primary w-4 h-4 rounded" type="checkbox"/>
+<span class="font-body-md text-body-md">Traditional Breakfast</span>
+</label>
+<label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container cursor-pointer select-none text-on-surface">
+<input class="accent-primary w-4 h-4 rounded" type="checkbox"/>
+<span class="font-body-md text-body-md">Private Zen Garden</span>
+</label>
+<label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container cursor-pointer select-none text-on-surface">
+<input class="accent-primary w-4 h-4 rounded" type="checkbox"/>
+<span class="font-body-md text-body-md">Tea Ceremony Room</span>
+</label>
+<label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container cursor-pointer select-none text-on-surface">
+<input class="accent-primary w-4 h-4 rounded" type="checkbox"/>
+<span class="font-body-md text-body-md">Workspace / High Wi-Fi</span>
+</label>
+</div>
+</div>
+</div>
+<!-- Sticky Apply Footer -->
+<div class="p-margin bg-surface-container-lowest shadow-[0_-4px_16px_rgba(27,27,30,0.06)] flex items-center justify-between gap-space-md">
+<button class="font-label-lg text-label-lg text-on-surface-variant underline" id="clearFiltersAction">Clear all</button>
+<button class="flex-1 bg-primary text-on-primary py-3 rounded-xl font-label-lg text-label-lg shadow-md active:scale-95 transition-all text-center" id="applyFiltersBtn">
+          Show 84 stays
+        </button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function initAuraStaysInteractions() {
+    // Modal toggle interactions
+    const filterModal = document.getElementById('filterModal');
+    const filterModalContent = document.getElementById('filterModalContent');
+    const openFilterModal = document.getElementById('openFilterModal');
+    const floatingFilterBtn = document.getElementById('floatingFilterBtn');
+    const closeFilterModal = document.getElementById('closeFilterModal');
+    const applyFiltersBtn = document.getElementById('applyFiltersBtn');
+    const clearFiltersAction = document.getElementById('clearFiltersAction');
+
+    function openFilters() {
+      filterModal.classList.remove('pointer-events-none', 'opacity-0');
+      filterModal.classList.add('opacity-100');
+      filterModalContent.classList.remove('translate-y-full');
+      filterModalContent.classList.add('translate-y-0');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeFilters() {
+      filterModal.classList.add('opacity-0');
+      filterModalContent.classList.remove('translate-y-0');
+      filterModalContent.classList.add('translate-y-full');
+      setTimeout(() => {
+        filterModal.classList.add('pointer-events-none');
+        document.body.style.overflow = '';
+      }, 300);
+    }
+
+    if (openFilterModal) openFilterModal.addEventListener('click', openFilters);
+    if (floatingFilterBtn) floatingFilterBtn.addEventListener('click', openFilters);
+    if (closeFilterModal) closeFilterModal.addEventListener('click', closeFilters);
+    if (applyFiltersBtn) applyFiltersBtn.addEventListener('click', closeFilters);
+
+    if (clearFiltersAction) {
+      clearFiltersAction.addEventListener('click', () => {
+        const checkboxes = filterModal.querySelectorAll('input[type="checkbox"]');
+        checkboxes.forEach(cb => cb.checked = false);
+      });
+    }
+
+    // Map drawer toggle
+    const mapDrawer = document.getElementById('mapDrawer');
+    const mapToggleBtn = document.getElementById('mapToggleBtn');
+    const floatingMapBtn = document.getElementById('floatingMapBtn');
+    const closeMapBtn = document.getElementById('closeMapBtn');
+
+    function toggleMap() {
+      if (mapDrawer.classList.contains('hidden')) {
+        mapDrawer.classList.remove('hidden');
+        setTimeout(() => mapDrawer.classList.remove('translate-y-full'), 10);
+      } else {
+        mapDrawer.classList.add('translate-y-full');
+        setTimeout(() => mapDrawer.classList.add('hidden'), 300);
+      }
+    }
+
+    if (mapToggleBtn) mapToggleBtn.addEventListener('click', toggleMap);
+    if (floatingMapBtn) floatingMapBtn.addEventListener('click', toggleMap);
+    if (closeMapBtn) closeMapBtn.addEventListener('click', toggleMap);
+
+    // Heart wishlist toggle animation
+    const wishlistBtns = document.querySelectorAll('.wishlist-btn');
+    wishlistBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const icon = btn.querySelector('.material-symbols-outlined');
+        if (icon) {
+          const isFilled = icon.style.fontVariationSettings.includes("'FILL' 1");
+          if (isFilled) {
+            icon.style.fontVariationSettings = "'FILL' 0";
+            btn.classList.remove('text-primary');
+            btn.classList.add('text-on-surface-variant');
+          } else {
+            icon.style.fontVariationSettings = "'FILL' 1";
+            btn.classList.add('text-primary');
+            btn.classList.remove('text-on-surface-variant');
+            btn.classList.add('scale-125');
+            setTimeout(() => btn.classList.remove('scale-125'), 200);
+          }
+        }
+      });
+    });
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(27,27,30,0.06)]" data-active-classes="text-primary font-semibold"><div class="flex justify-around items-center h-20 px-gutter-mobile"><a aria-current="page" class="flex flex-col items-center justify-center gap-1 w-16 h-14 rounded-lg transition-all duration-200 text-primary font-semibold" data-path="explore" href="#"><span class="material-symbols-outlined text-[24px]">search</span><span class="font-label-md text-label-md">Explore</span></a><a class="flex flex-col items-center justify-center gap-1 w-16 h-14 rounded-lg text-on-surface-variant hover:text-on-surface transition-all duration-200" data-path="saved" href="#"><span class="material-symbols-outlined text-[24px]">favorite</span><span class="font-label-md text-label-md">Saved</span></a><a class="flex flex-col items-center justify-center gap-1 w-16 h-14 rounded-lg text-on-surface-variant hover:text-on-surface transition-all duration-200" data-path="bookings" href="#"><span class="material-symbols-outlined text-[24px]">calendar_month</span><span class="font-label-md text-label-md">Bookings</span></a><a class="flex flex-col items-center justify-center gap-1 w-16 h-14 rounded-lg text-on-surface-variant hover:text-on-surface transition-all duration-200" data-path="profile" href="#"><span class="material-symbols-outlined text-[24px]">person</span><span class="font-label-md text-label-md">Profile</span></a></div></nav></body></html>

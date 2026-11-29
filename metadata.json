@@ -1,0 +1,6 @@
+{
+  "name": "Aura Stays",
+  "description": "Curated boutique stays, heritage ryokans, and architectural retreats in Kyoto.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
