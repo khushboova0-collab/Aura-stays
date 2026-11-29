@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { KYOTO_MAP_URL } from '../data/stays';
-import { formatDisplayDate } from '../lib/date';
+import { addDaysISO, diffDaysISO, formatDisplayDate, todayISO } from '../lib/date';
 import { Booking, GuestReview, RoomOption, Stay } from '../types/stays';
 import { Icon } from './Icon';
 import { SafeImage } from './SafeImage';
@@ -18,6 +18,7 @@ interface StayDetailModalProps {
   bookings?: Booking[];
   checkIn?: string;
   checkOut?: string;
+  onDatesChange?: (next: { checkIn: string; checkOut: string; nights: number }) => void;
 }
 
 const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -120,6 +121,7 @@ export const StayDetailModal: React.FC<StayDetailModalProps> = ({
   bookings = [],
   checkIn,
   checkOut,
+  onDatesChange,
 }) => {
   const [activeImg, setActiveImg] = useState(0);
   const [selectedRoomId, setSelectedRoomId] = useState<string>('');
@@ -186,6 +188,17 @@ export const StayDetailModal: React.FC<StayDetailModalProps> = ({
       hasDateConflict: conflict,
     };
   }, [stay, bookings, checkIn, checkOut]);
+
+  const handleCalendarDayClick = (iso: string) => {
+    if (!onDatesChange) return;
+    if (iso < todayISO() || bookedDateSet.has(iso)) return;
+    const startingNewRange = !checkIn || iso <= checkIn;
+    if (startingNewRange) {
+      onDatesChange({ checkIn: iso, checkOut: addDaysISO(iso, 1), nights: 1 });
+    } else {
+      onDatesChange({ checkIn, checkOut: iso, nights: diffDaysISO(checkIn, iso) });
+    }
+  };
 
   if (!stay) return null;
 
@@ -477,7 +490,7 @@ export const StayDetailModal: React.FC<StayDetailModalProps> = ({
             </div>
           )}
 
-          {/* Static Visual Availability Calendar */}
+          {/* Interactive Availability Calendar */}
           {!stay.isLivePlaceResult && (
             <section
               aria-labelledby="availabilityCalendarHeading"
@@ -568,34 +581,43 @@ export const StayDetailModal: React.FC<StayDetailModalProps> = ({
                           const isBooked = bookedDateSet.has(iso);
                           const isSelected = selectedDateSet.has(iso);
                           const isConflict = isBooked && isSelected;
+                          const isPast = iso < todayISO();
+                          const isDisabled = isBooked || isPast || !onDatesChange;
 
                           let cellClasses =
-                            'bg-surface-container-lowest text-on-surface font-medium border border-outline-variant/25';
-                          let statusText = 'Available';
+                            'bg-surface-container-lowest text-on-surface font-medium border border-outline-variant/25 hover:bg-surface-container cursor-pointer';
+                          let statusText = 'Available — tap to select';
 
                           if (isConflict) {
                             cellClasses =
-                              'bg-error-container/75 text-on-error-container font-semibold line-through decoration-on-error-container/80 border border-error/45';
+                              'bg-error-container/75 text-on-error-container font-semibold line-through decoration-on-error-container/80 border border-error/45 cursor-not-allowed';
                             statusText = 'Booked (overlaps your selected stay)';
                           } else if (isBooked) {
                             cellClasses =
-                              'bg-surface-container text-on-surface-variant/65 line-through decoration-on-surface-variant/70 border border-transparent';
+                              'bg-surface-container text-on-surface-variant/65 line-through decoration-on-surface-variant/70 border border-transparent cursor-not-allowed';
                             statusText = 'Already booked';
                           } else if (isSelected) {
                             cellClasses =
-                              'bg-primary-fixed/60 text-primary font-bold border border-primary/50';
+                              'bg-primary-fixed/60 text-primary font-bold border border-primary/50 hover:bg-primary-fixed/70 cursor-pointer';
                             statusText = 'Your selected stay';
+                          } else if (isPast) {
+                            cellClasses =
+                              'bg-surface-container-lowest text-outline-variant border border-outline-variant/15 cursor-not-allowed';
+                            statusText = 'Past date';
                           }
 
                           return (
-                            <div
+                            <button
+                              type="button"
                               key={iso}
+                              disabled={isDisabled}
+                              onClick={() => handleCalendarDayClick(iso)}
                               title={`${label} ${day} — ${statusText}`}
                               aria-label={`${label} ${day}, ${statusText}`}
-                              className={`h-8 rounded-md flex items-center justify-center text-xs tabular-nums select-none ${cellClasses}`}
+                              className={`h-8 rounded-md flex items-center justify-center text-xs tabular-nums select-none disabled:cursor-not-allowed ${cellClasses}`}
                             >
                               {day}
-                            </div>
+                            </button>
                           );
                         })}
                       </div>

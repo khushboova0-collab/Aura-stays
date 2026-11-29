@@ -1339,6 +1339,7 @@ function AuraStaysShell({ hasMapsApiKey }: { hasMapsApiKey: boolean }) {
         bookings={bookings}
         checkIn={searchParams.checkIn}
         checkOut={searchParams.checkOut}
+        onDatesChange={(next) => setSearchParams((prev) => ({ ...prev, ...next }))}
       />
 
       <BookingModal
