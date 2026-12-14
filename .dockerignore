@@ -1,13 +1,19 @@
+# Secrets — never in the image
+.env*
+!.env.example
+firebase-applet-config.json
+
+# Dev artefacts
 node_modules
 dist
-build
-coverage
+*.log
+.cache
+
+# VCS / tooling
 .git
 .github
-.env
-.env.*
-!.env.example
-*.log
-docs
-design
-.gmp_cache
+.vscode
+.claude
+
+# Docs
+*.md

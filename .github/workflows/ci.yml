@@ -2,11 +2,30 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
 
+# Minimal permissions — only escalate where needed
+permissions:
+  contents: read
+
 jobs:
-  build-and-check:
+  # ── 1. Secret Scan ─────────────────────────────────────────────────────────
+  secret-scan:
+    name: Secret Scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # full history so gitleaks can diff all commits
+
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ── 2. Dependency Audit ────────────────────────────────────────────────────
+  dependency-audit:
+    name: Dependency Audit (npm audit)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,11 +35,42 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci --legacy-peer-deps
+      - run: npm ci --legacy-peer-deps
 
-      - name: Type-check
-        run: npm run lint
+      # Fail on HIGH or CRITICAL CVEs in production dependencies
+      - run: npm audit --audit-level=high --omit=dev
+
+  # ── 3. Type-check ──────────────────────────────────────────────────────────
+  type-check:
+    name: Type Check
+    needs: secret-scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --legacy-peer-deps
+
+      - run: npm run lint      # tsc --noEmit for both apps/web and apps/api
+
+  # ── 4. Build + Docker + Container Scan ────────────────────────────────────
+  build:
+    name: Build & Container Scan (Trivy)
+    needs: [type-check, dependency-audit]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --legacy-peer-deps
 
       - name: Build frontend
         env:
@@ -28,11 +78,26 @@ jobs:
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
         run: npm run build
 
-      - name: Docker build (validates image, not pushed)
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
         uses: docker/build-push-action@v6
         with:
           context: .
           push: false
+          load: true
+          tags: aura-stays:${{ github.sha }}
           build-args: |
             VITE_GOOGLE_MAPS_API_KEY=${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
             VITE_GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Scan image for vulnerabilities (Trivy)
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: aura-stays:${{ github.sha }}
+          format: table
+          exit-code: 1              # fail CI on CRITICAL/HIGH
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true      # skip CVEs with no fix yet
