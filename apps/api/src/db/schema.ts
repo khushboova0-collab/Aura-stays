@@ -168,3 +168,32 @@ export const favoritesRelations = relations(favorites, ({ one }) => ({
     references: [users.id],
   }),
 }));
+
+// ── Agent / Telegram tables ──────────────────────────────────────────────────
+
+export const telegramSessions = pgTable('telegram_sessions', {
+  id: serial('id').primaryKey(),
+  telegramUserId: text('telegram_user_id').notNull().unique(),
+  telegramUsername: text('telegram_username'),
+  userId: integer('user_id')
+    .references(() => users.id, { onDelete: 'cascade' })
+    .notNull(),
+  linkedAt: timestamp('linked_at').defaultNow().notNull(),
+});
+
+export const agentConversations = pgTable('agent_conversations', {
+  id: serial('id').primaryKey(),
+  telegramUserId: text('telegram_user_id').notNull().unique(),
+  messages: jsonb('messages').notNull().default([]),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+export const agentAuditLog = pgTable('agent_audit_log', {
+  id: serial('id').primaryKey(),
+  telegramUserId: text('telegram_user_id').notNull(),
+  userId: integer('user_id'),
+  toolCalled: text('tool_called').notNull(),
+  input: jsonb('input'),
+  output: jsonb('output'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});

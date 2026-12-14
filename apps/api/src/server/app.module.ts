@@ -18,6 +18,9 @@ import { ReviewsController } from './reviews/reviews.controller.ts';
 import { ReviewsService } from './reviews/reviews.service.ts';
 import { StaysController } from './stays/stays.controller.ts';
 import { StaysService } from './stays/stays.service.ts';
+import { AgentService } from './agent/agent.service.ts';
+import { TelegramController } from './telegram/telegram.controller.ts';
+import { TelegramService } from './telegram/telegram.service.ts';
 
 @Module({
   controllers: [
@@ -29,6 +32,7 @@ import { StaysService } from './stays/stays.service.ts';
     ReviewsController,
     AdminController,
     NotificationsController,
+    TelegramController,
   ],
   providers: [
     AuthService,
@@ -40,6 +44,8 @@ import { StaysService } from './stays/stays.service.ts';
     FavoritesService,
     ReviewsService,
     NotificationsService,
+    AgentService,
+    TelegramService,
     {
       provide: APP_GUARD,
       useClass: RateLimitGuard,
