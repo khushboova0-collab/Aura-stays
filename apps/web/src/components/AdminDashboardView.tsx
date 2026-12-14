@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AuthUser } from '../types/stays';
-import { formatDisplayDate, formatRelativeTime } from '../lib/date';
+import { AuthUser } from '@aura-stays/shared';
+import { formatDisplayDate, formatRelativeTime } from '@aura-stays/shared';
 import { Icon } from './Icon';
 
 interface AdminStats {

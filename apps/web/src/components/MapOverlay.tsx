@@ -7,7 +7,7 @@ import {
 } from '@vis.gl/react-google-maps';
 import { KYOTO_MAP_URL } from '../data/stays';
 import { useAutocompleteSuggestions } from '../hooks/useAutocompleteSuggestions';
-import { Stay } from '../types/stays';
+import { Stay } from '@aura-stays/shared';
 import { Icon } from './Icon';
 import { SafeImage } from './SafeImage';
 

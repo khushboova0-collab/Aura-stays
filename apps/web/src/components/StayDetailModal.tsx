@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { KYOTO_MAP_URL } from '../data/stays';
-import { addDaysISO, diffDaysISO, formatDisplayDate, todayISO } from '../lib/date';
-import { Booking, GuestReview, RoomOption, Stay } from '../types/stays';
+import { addDaysISO, diffDaysISO, formatDisplayDate, todayISO } from '@aura-stays/shared';
+import { Booking, GuestReview, RoomOption, Stay } from '@aura-stays/shared';
 import { Icon } from './Icon';
 import { SafeImage } from './SafeImage';
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { addDaysISO, diffDaysISO, todayISO } from '../lib/date';
+import { addDaysISO, diffDaysISO, todayISO } from '@aura-stays/shared';
 import { Icon } from './Icon';
 
 interface DateRangeCalendarProps {
@@ -32,8 +32,10 @@ export const DateRangeCalendar: React.FC<DateRangeCalendarProps> = ({
   const cells: (string | null)[] = [
     ...Array.from({ length: firstWeekday }, () => null),
     ...Array.from({ length: daysInMonth }, (_, i) => {
-      const d = new Date(viewMonth.getFullYear(), viewMonth.getMonth(), i + 1);
-      return d.toISOString().slice(0, 10);
+      const y = viewMonth.getFullYear();
+      const m = String(viewMonth.getMonth() + 1).padStart(2, '0');
+      const d = String(i + 1).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }),
   ];
 

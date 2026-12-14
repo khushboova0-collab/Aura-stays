@@ -174,6 +174,20 @@ function AuraStaysShell({ hasMapsApiKey }: { hasMapsApiKey: boolean }) {
   const [staysData, setStaysData] = useState<Stay[]>([]);
   const [bookingStay, setBookingStay] = useState<Stay | null>(null);
   const [bookingRoom, setBookingRoom] = useState<RoomOption | null>(null);
+
+  // If the user already has an active booking for this stay, start the new booking
+  // from that booking's checkout date so back-to-back stays don't overlap.
+  const bookingSearchParams = useMemo(() => {
+    if (!bookingStay) return searchParams;
+    const today = todayISO();
+    const latest = bookings
+      .filter((b) => b.stayId === bookingStay.id && b.status !== 'Cancelled' && b.checkOut >= today)
+      .sort((a, b) => b.checkOut.localeCompare(a.checkOut))[0];
+    if (!latest || latest.checkOut <= searchParams.checkIn) return searchParams;
+    const newCheckIn = latest.checkOut;
+    const newCheckOut = addDaysISO(newCheckIn, searchParams.nights);
+    return { ...searchParams, checkIn: newCheckIn, checkOut: newCheckOut };
+  }, [bookingStay, bookings, searchParams]);
   const [initialFeedbackBookingId, setInitialFeedbackBookingId] = useState<string | null>(() => {
     try {
       return new URLSearchParams(window.location.search).get('feedback');
@@ -1355,7 +1369,7 @@ function AuraStaysShell({ hasMapsApiKey }: { hasMapsApiKey: boolean }) {
       <BookingModal
         stay={bookingStay}
         initialRoom={bookingRoom}
-        searchParams={searchParams}
+        searchParams={bookingSearchParams}
         authUser={authUser}
         onClose={() => setBookingStay(null)}
         onRequireAuth={handleRequireAuthForBooking}

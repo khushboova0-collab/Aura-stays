@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActiveTab, AuthUser } from '../types/stays';
+import { ActiveTab, AuthUser } from '@aura-stays/shared';
 import { Icon } from './Icon';
 
 interface BottomNavProps {

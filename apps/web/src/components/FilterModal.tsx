@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AmenityKey, FilterState, PropertyArchitecture, Stay } from '../types/stays';
+import { AmenityKey, FilterState, PropertyArchitecture, Stay } from '@aura-stays/shared';
 import { Icon } from './Icon';
 
 interface FilterModalProps {

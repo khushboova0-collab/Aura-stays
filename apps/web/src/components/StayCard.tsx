@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Stay } from '../types/stays';
+import { Stay } from '@aura-stays/shared';
 import { Icon } from './Icon';
 import { SafeImage } from './SafeImage';
 

@@ -14,8 +14,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
-COPY package.json server.ts vite.config.ts tsconfig.json firebase-applet-config.json ./
-COPY src ./src
+COPY package.json firebase-applet-config.json ./
+COPY apps/api ./apps/api
+COPY packages ./packages
 
 EXPOSE 3000
-CMD ["npx", "tsx", "server.ts"]
+CMD ["npx", "tsx", "apps/api/server.ts"]

@@ -6,10 +6,15 @@ import {
   Inject,
   Patch,
   Post,
+  Query,
+  Redirect,
   Req,
+  Res,
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
+import type { Response } from 'express';
+import { getGoogleAuthUrl } from '../../lib/google-auth.ts';
 import { RateLimit } from '../common/rate-limit.guard.ts';
 import type { AuthenticatedRequest } from '../types.ts';
 import { AuthGuard } from './auth.guard.ts';
@@ -34,21 +39,33 @@ export class AuthController {
     return this.authService.loginLocal(body ?? {});
   }
 
-  @Post('google')
-  @HttpCode(200)
+  @Get('google')
+  @Redirect()
+  googleRedirect() {
+    return { url: getGoogleAuthUrl() };
+  }
+
+  @Get('google/callback')
   @RateLimit(20, 60000)
-  async googleSignIn(
-    @Req() req: AuthenticatedRequest,
-    @Body() body: { idToken?: string }
+  async googleCallback(
+    @Query('code') code: string | undefined,
+    @Query('error') error: string | undefined,
+    @Res() res: Response,
   ) {
-    const headerToken = req.headers.authorization?.startsWith('Bearer ')
-      ? req.headers.authorization.slice('Bearer '.length).trim()
-      : undefined;
-    const token = body?.idToken || headerToken;
-    if (!token) {
-      throw new UnauthorizedException('Missing Google ID token.');
+    const appUrl = process.env.APP_URL ?? 'http://localhost:3000';
+
+    if (error || !code) {
+      const msg = encodeURIComponent(error === 'access_denied' ? 'Google sign-in was cancelled.' : 'Google sign-in failed.');
+      return res.send(popupHtml({ error: msg, appUrl }));
     }
-    return this.authService.syncFirebaseUser(token);
+
+    try {
+      const { token, user } = await this.authService.syncGoogleUser(code);
+      return res.send(popupHtml({ token, user: JSON.stringify(user), appUrl }));
+    } catch {
+      const msg = encodeURIComponent('Google sign-in failed. Please try again.');
+      return res.send(popupHtml({ error: msg, appUrl }));
+    }
   }
 
   @Get('me')
@@ -74,4 +91,20 @@ export class AuthController {
     this.authService.revokeToken(req.authTokenJti, req.authTokenExp);
     return { success: true };
   }
+}
+
+function popupHtml({ token, user, error }: {
+  token?: string;
+  user?: string;
+  error?: string;
+  appUrl: string;
+}): string {
+  const script = token
+    ? `localStorage.setItem('google-auth-result', JSON.stringify({ ok: true, token: ${JSON.stringify(token)}, user: ${user} }));`
+    : `localStorage.setItem('google-auth-result', JSON.stringify({ ok: false, error: ${JSON.stringify(decodeURIComponent(error ?? 'Google sign-in failed.'))} }));`;
+
+  return `<!DOCTYPE html><html><body><script>
+    try { ${script} } catch(e) {}
+    window.close();
+  </script></body></html>`;
 }

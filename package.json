@@ -1,16 +1,20 @@
 {
-  "name": "react-example",
+  "name": "aura-stays",
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "tsx server.ts",
-    "build": "vite build",
-    "start": "node server.ts",
-    "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit",
-    "seed": "tsx seed.ts"
+    "dev": "tsx --tsconfig apps/api/tsconfig.json apps/api/server.ts",
+    "build": "vite build --config apps/web/vite.config.ts",
+    "start": "node apps/api/server.ts",
+    "preview": "vite preview --config apps/web/vite.config.ts",
+    "clean": "rm -rf dist",
+    "lint": "tsc --noEmit --project apps/web/tsconfig.json && tsc --noEmit --project apps/api/tsconfig.json",
+    "seed": "tsx apps/api/seed.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -19,6 +23,7 @@
     "@nestjs/jwt": "^12.0.5",
     "@nestjs/platform-express": "^12.6.3",
     "@nestjs/throttler": "^6.8.0",
+    "@react-oauth/google": "^0.13.5",
     "@tailwindcss/vite": "^4.3.3",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/pg": "^8.23.1",
@@ -30,6 +35,7 @@
     "express": "^5.1.0",
     "firebase": "^13.4.0",
     "firebase-admin": "^14.5.1",
+    "google-auth-library": "^11.4.0",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "lucide-react": "^0.546.0",

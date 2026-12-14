@@ -1,6 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
-import firebaseConfig from '../../firebase-applet-config.json';
 import { SkipRateLimit } from './common/rate-limit.guard.ts';
 import { db } from '../db/index.ts';
 
@@ -19,9 +18,8 @@ export class HealthController {
 
     const rawMapsKey = process.env.VITE_GOOGLE_MAPS_API_KEY?.trim() ?? '';
     const mapsConfigured = /^AIza[0-9A-Za-z_-]{30,}$/.test(rawMapsKey);
-    const googleAuthConfigured = Boolean(
-      firebaseConfig?.projectId && firebaseConfig?.apiKey && firebaseConfig?.oAuthClientId
-    );
+    const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim() ?? '';
+    const googleAuthConfigured = googleClientId.endsWith('.apps.googleusercontent.com');
 
     return {
       status: dbHealthy ? 'ok' : 'degraded',

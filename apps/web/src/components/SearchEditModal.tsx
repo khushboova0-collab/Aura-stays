@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useMapsLibrary } from '@vis.gl/react-google-maps';
 import { KYOTO_CENTER } from '../data/stays';
 import { useAutocompleteSuggestions } from '../hooks/useAutocompleteSuggestions';
-import { CHECK_IN_TIME_OPTIONS, formatDisplayDate } from '../lib/date';
-import { SearchParams } from '../types/stays';
+import { CHECK_IN_TIME_OPTIONS, formatDisplayDate } from '@aura-stays/shared';
+import { SearchParams } from '@aura-stays/shared';
 import { DateRangeCalendar } from './DateRangeCalendar';
 import { Icon } from './Icon';
 

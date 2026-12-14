@@ -10,7 +10,7 @@ import { eq } from 'drizzle-orm';
 import jwt from 'jsonwebtoken';
 import { db } from '../../db/index.ts';
 import { users } from '../../db/schema.ts';
-import { adminAuth } from '../../lib/firebase-admin.ts';
+import { exchangeCodeForUser } from '../../lib/google-auth.ts';
 import { normalizePhoneNumber } from '../bookings/feedback-invite.ts';
 import type { AuthUser } from '../types.ts';
 
@@ -256,16 +256,21 @@ export class AuthService {
     return { token, user: publicUser };
   }
 
-  async syncFirebaseUser(idToken: string): Promise<{ token: string; user: AuthUser }> {
+  async syncGoogleUser(code: string): Promise<{ token: string; user: AuthUser }> {
     let decoded;
     try {
-      decoded = await adminAuth.verifyIdToken(idToken);
+      decoded = await exchangeCodeForUser(code);
     } catch {
       throw new UnauthorizedException('Invalid or expired Google sign-in token.');
     }
 
     try {
-      const publicUser = await this.upsertGoogleUser(decoded);
+      const publicUser = await this.upsertGoogleUser({
+        uid: `google:${decoded.sub}`,
+        email: decoded.email,
+        email_verified: decoded.email_verified,
+        name: decoded.name,
+      });
       const token = this.signToken(publicUser);
       return { token, user: publicUser };
     } catch (error) {
@@ -307,17 +312,7 @@ export class AuthService {
         exp: payload.exp,
       };
     } catch (err) {
-      if (err instanceof UnauthorizedException) {
-        throw err;
-      }
-      // Fall through to Firebase ID Token verification
-    }
-
-    try {
-      const decoded = await adminAuth.verifyIdToken(token);
-      const publicUser = await this.upsertGoogleUser(decoded);
-      return { user: publicUser };
-    } catch {
+      if (err instanceof UnauthorizedException) throw err;
       throw new UnauthorizedException('Unauthorized: Invalid or expired token.');
     }
   }

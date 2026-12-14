@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { AuthUser, Booking, RoomOption, SearchParams, Stay } from '../types/stays';
-import { formatDisplayDate } from '../lib/date';
+import { AuthUser, Booking, RoomOption, SearchParams, Stay } from '@aura-stays/shared';
+import { formatDisplayDate } from '@aura-stays/shared';
 import { Icon } from './Icon';
 import { SafeImage } from './SafeImage';
 

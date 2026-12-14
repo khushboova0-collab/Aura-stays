@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { formatDisplayDate } from '../../lib/date.ts';
+import { formatDisplayDate } from '@aura-stays/shared';
 
 export type FeedbackChannel = 'email' | 'sms' | 'whatsapp';
 export type FeedbackChannelPreference = FeedbackChannel | 'all';

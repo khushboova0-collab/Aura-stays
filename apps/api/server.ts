@@ -19,6 +19,9 @@ function isAllowedOrigin(origin: string | undefined): boolean {
     if (host === 'localhost' || host === '127.0.0.1') {
       return true;
     }
+    if (host === 'accounts.google.com') {
+      return true;
+    }
     if (host.endsWith('.run.app')) {
       return parsed.protocol === 'https:';
     }
@@ -79,13 +82,17 @@ async function bootstrap() {
 
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
+    const webRoot = path.resolve(__dirname, '../../apps/web');
     const vite = await createViteServer({
+      root: webRoot,
+      configFile: path.join(webRoot, 'vite.config.ts'),
       server: { middlewareMode: true },
       appType: 'spa',
     });
     expressApp.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(__dirname, 'dist');
+    // dist/ is at the repo root, two levels up from apps/api/
+    const distDir = path.resolve(__dirname, '../../dist');
     expressApp.use(express.static(distDir));
     expressApp.use((req: Request, res: Response, next) => {
       if (req.method !== 'GET' || req.path.startsWith('/api')) {
@@ -96,9 +103,8 @@ async function bootstrap() {
   }
 
   const port = Number(process.env.PORT) || 3000;
-  expressApp.listen(port, '0.0.0.0', () => {
-    console.log(`Aura Stays server listening on http://0.0.0.0:${port}`);
-  });
+  await nestApp.listen(port, '0.0.0.0');
+  console.log(`Aura Stays server listening on http://0.0.0.0:${port}`);
 }
 
 bootstrap().catch((err) => {

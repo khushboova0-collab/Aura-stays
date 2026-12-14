@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BRAND_LOGO_URL } from '../data/stays';
-import { ActiveTab, AuthUser, NotificationItem } from '../types/stays';
+import { ActiveTab, AuthUser, NotificationItem } from '@aura-stays/shared';
 import { Icon } from './Icon';
 
 interface HeaderProps {

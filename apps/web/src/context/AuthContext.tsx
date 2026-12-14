@@ -6,9 +6,9 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
-import { auth, googleAuthProvider } from '../lib/firebase';
-import { AuthUser } from '../types/stays';
+import { AuthUser } from '@aura-stays/shared';
+
+const TOKEN_KEY = 'aura_jwt';
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -28,12 +28,10 @@ async function parseErrorMessage(res: Response, fallback: string): Promise<strin
   try {
     const data = await res.json();
     if (typeof data?.message === 'string') return data.message;
-    if (Array.isArray(data?.message) && data.message.length > 0) {
-      return String(data.message[0]);
-    }
+    if (Array.isArray(data?.message) && data.message.length > 0) return String(data.message[0]);
     if (typeof data?.error === 'string') return data.error;
   } catch {
-    // Ignore parse error
+    // Ignore
   }
   return fallback;
 }
@@ -41,36 +39,44 @@ async function parseErrorMessage(res: Response, fallback: string): Promise<strin
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [token, setToken] = useState<string | null>(null);
-  const [authLoading, setAuthLoading] = useState(false);
+  const [authLoading, setAuthLoading] = useState(true);
   const tokenRef = useRef<string | null>(null);
 
   useEffect(() => {
     tokenRef.current = token;
   }, [token]);
 
-  // Restore Firebase Google session if present on mount (never stores tokens in localStorage)
+  // Restore session from localStorage on mount
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      if (!firebaseUser || tokenRef.current) return;
-      try {
-        const idToken = await firebaseUser.getIdToken();
-        const res = await fetch('/api/auth/google', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ idToken }),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.token && data?.user) {
-            setToken(data.token);
-            setUser(data.user);
-          }
+    const saved = localStorage.getItem(TOKEN_KEY);
+    if (!saved) { setAuthLoading(false); return; }
+    fetch('/api/auth/me', { headers: { Authorization: `Bearer ${saved}` } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.user) {
+          setToken(saved);
+          setUser(data.user as AuthUser);
+          tokenRef.current = saved;
+        } else {
+          localStorage.removeItem(TOKEN_KEY);
         }
-      } catch {
-        // Silent fallback when Firebase session cannot sync
-      }
-    });
-    return () => unsubscribe();
+      })
+      .catch(() => localStorage.removeItem(TOKEN_KEY))
+      .finally(() => setAuthLoading(false));
+  }, []);
+
+  const setSession = useCallback((t: string, u: AuthUser) => {
+    setToken(t);
+    setUser(u);
+    tokenRef.current = t;
+    localStorage.setItem(TOKEN_KEY, t);
+  }, []);
+
+  const clearSession = useCallback(() => {
+    setToken(null);
+    setUser(null);
+    tokenRef.current = null;
+    localStorage.removeItem(TOKEN_KEY);
   }, []);
 
   const login = useCallback(async (email: string, password: string): Promise<AuthUser> => {
@@ -81,25 +87,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
-      if (!res.ok) {
-        throw new Error(await parseErrorMessage(res, 'Sign in failed. Please check your credentials.'));
-      }
+      if (!res.ok) throw new Error(await parseErrorMessage(res, 'Sign in failed.'));
       const data = await res.json();
-      setToken(data.token);
-      setUser(data.user);
+      setSession(data.token, data.user);
       return data.user as AuthUser;
     } finally {
       setAuthLoading(false);
     }
-  }, []);
+  }, [setSession]);
 
   const register = useCallback(
-    async (
-      name: string,
-      email: string,
-      password: string,
-      phone?: string
-    ): Promise<AuthUser> => {
+    async (name: string, email: string, password: string, phone?: string): Promise<AuthUser> => {
       setAuthLoading(true);
       try {
         const res = await fetch('/api/auth/register', {
@@ -107,96 +105,102 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name, email, password, phone }),
         });
-        if (!res.ok) {
-          throw new Error(await parseErrorMessage(res, 'Unable to create account.'));
-        }
+        if (!res.ok) throw new Error(await parseErrorMessage(res, 'Unable to create account.'));
         const data = await res.json();
-        setToken(data.token);
-        setUser(data.user);
+        setSession(data.token, data.user);
         return data.user as AuthUser;
       } finally {
         setAuthLoading(false);
       }
     },
-    []
+    [setSession]
   );
 
-  const loginWithGoogle = useCallback(async (): Promise<AuthUser> => {
-    setAuthLoading(true);
-    try {
-      const cred = await signInWithPopup(auth, googleAuthProvider);
-      const idToken = await cred.user.getIdToken();
-      const res = await fetch('/api/auth/google', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${idToken}`,
-        },
-        body: JSON.stringify({ idToken }),
-      });
-      if (!res.ok) {
-        throw new Error(await parseErrorMessage(res, 'Google sign-in failed.'));
+  const loginWithGoogle = useCallback((): Promise<AuthUser> => {
+    return new Promise<AuthUser>((resolve, reject) => {
+      localStorage.removeItem('google-auth-result');
+
+      const popup = window.open(
+        '/api/auth/google',
+        'google-signin',
+        'width=500,height=620,left=200,top=100,resizable=yes,scrollbars=yes'
+      );
+
+      if (!popup) {
+        reject(new Error('Popup was blocked by your browser. Please allow popups and try again.'));
+        return;
       }
-      const data = await res.json();
-      setToken(data.token);
-      setUser(data.user);
-      return data.user as AuthUser;
-    } catch (err: unknown) {
-      const code =
-        typeof err === 'object' && err !== null && 'code' in err
-          ? String((err as { code?: unknown }).code)
-          : '';
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-        throw new Error('Google sign-in popup was closed before completing.');
+
+      setAuthLoading(true);
+      let done = false;
+
+      function cleanup() {
+        done = true;
+        clearInterval(checkClosed);
+        window.removeEventListener('storage', onStorage);
+        setAuthLoading(false);
       }
-      if (code === 'auth/popup-blocked') {
-        throw new Error('Popup was blocked by your browser. Please allow popups and try again.');
-      }
-      if (code === 'auth/unauthorized-domain') {
-        throw new Error('This preview domain is not yet authorized in Firebase Auth settings.');
-      }
-      throw err instanceof Error ? err : new Error('Google sign-in failed.');
-    } finally {
-      setAuthLoading(false);
-    }
-  }, []);
+
+      const onStorage = (event: StorageEvent) => {
+        if (event.key !== 'google-auth-result' || !event.newValue) return;
+        localStorage.removeItem('google-auth-result');
+        try {
+          const result = JSON.parse(event.newValue) as { ok: boolean; token?: string; user?: AuthUser; error?: string };
+          cleanup();
+          if (result.ok && result.token && result.user) {
+            setSession(result.token, result.user);
+            resolve(result.user);
+          } else {
+            reject(new Error(result.error ?? 'Google sign-in failed.'));
+          }
+        } catch {
+          cleanup();
+          reject(new Error('Google sign-in failed.'));
+        }
+      };
+
+      // Fallback: detect popup closed without result
+      const checkClosed = setInterval(() => {
+        if (!popup.closed) return;
+        clearInterval(checkClosed);
+        // Give storage event 400ms to arrive after popup closes
+        setTimeout(() => {
+          if (done) return;
+          const stored = localStorage.getItem('google-auth-result');
+          if (stored) {
+            onStorage({ key: 'google-auth-result', newValue: stored } as StorageEvent);
+          } else {
+            cleanup();
+            reject(new Error('Google sign-in popup was closed.'));
+          }
+        }, 400);
+      }, 300);
+
+      window.addEventListener('storage', onStorage);
+    });
+  }, [setSession]);
 
   const logout = useCallback(async () => {
     const activeToken = tokenRef.current;
-    setToken(null);
-    setUser(null);
-
+    clearSession();
     if (activeToken) {
       try {
         await fetch('/api/auth/logout', {
           method: 'POST',
-          headers: {
-            Authorization: `Bearer ${activeToken}`,
-          },
+          headers: { Authorization: `Bearer ${activeToken}` },
         });
       } catch {
-        // Ignore network errors during logout cleanup
+        // Ignore
       }
     }
-
-    try {
-      if (auth.currentUser) {
-        await signOut(auth);
-      }
-    } catch {
-      // Ignore Firebase sign-out errors
-    }
-  }, []);
+  }, [clearSession]);
 
   const authFetch = useCallback((input: RequestInfo | URL, init?: RequestInit) => {
     const headers = new Headers(init?.headers ?? {});
     if (tokenRef.current && !headers.has('Authorization')) {
       headers.set('Authorization', `Bearer ${tokenRef.current}`);
     }
-    return fetch(input, {
-      ...init,
-      headers,
-    });
+    return fetch(input, { ...init, headers });
   }, []);
 
   const updateProfile = useCallback(
@@ -206,9 +210,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(input),
       });
-      if (!res.ok) {
-        throw new Error(await parseErrorMessage(res, 'Unable to update profile.'));
-      }
+      if (!res.ok) throw new Error(await parseErrorMessage(res, 'Unable to update profile.'));
       const data = await res.json();
       setUser(data.user as AuthUser);
       return data.user as AuthUser;
@@ -218,17 +220,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return (
     <AuthContext.Provider
-      value={{
-        user,
-        token,
-        authLoading,
-        login,
-        register,
-        loginWithGoogle,
-        updateProfile,
-        logout,
-        authFetch,
-      }}
+      value={{ user, token, authLoading, login, register, loginWithGoogle, updateProfile, logout, authFetch }}
     >
       {children}
     </AuthContext.Provider>
@@ -237,8 +229,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
-  if (!ctx) {
-    throw new Error('useAuth must be used inside AuthProvider');
-  }
+  if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
   return ctx;
 }

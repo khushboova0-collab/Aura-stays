@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useMapsLibrary } from '@vis.gl/react-google-maps';
-import { Stay } from '../types/stays';
+import { Stay } from '@aura-stays/shared';
 
 const FALLBACK_PLACE_IMAGE = '/src/assets/images/kyoto_modern_studio_1795933443571.jpg';
 

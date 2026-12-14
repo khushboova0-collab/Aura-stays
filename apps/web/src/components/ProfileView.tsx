@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { AuthUser } from '../types/stays';
+import { AuthUser } from '@aura-stays/shared';
 import { Icon } from './Icon';
 
 interface ProfileViewProps {
