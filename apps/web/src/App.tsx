@@ -18,7 +18,6 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import {
   INITIAL_NOTIFICATIONS,
   KYOTO_CENTER,
-  STAYS_DATA,
 } from './data/stays';
 import { useNearbyPlacesSearch } from './hooks/useNearbyPlacesSearch';
 import {
@@ -27,7 +26,7 @@ import {
   formatDisplayDate,
   formatRelativeTime,
   todayISO,
-} from './lib/date';
+} from '@aura-stays/shared';
 import {
   ActiveTab,
   Booking,
@@ -37,7 +36,7 @@ import {
   SearchParams,
   SortOption,
   Stay,
-} from './types/stays';
+} from '@aura-stays/shared';
 
 const RAW_MAPS_API_KEY = ((import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined) ?? '').trim();
 const HAS_VALID_MAPS_KEY_FORMAT = /^AIza[0-9A-Za-z_-]{30,}$/.test(RAW_MAPS_API_KEY);
@@ -171,14 +170,8 @@ function AuraStaysShell({ hasMapsApiKey }: { hasMapsApiKey: boolean }) {
   const [mapOpen, setMapOpen] = useState(false);
   const [mapFocusStay, setMapFocusStay] = useState<Stay | null>(null);
   const [searchEditOpen, setSearchEditOpen] = useState(false);
-  const [detailStay, setDetailStay] = useState<Stay | null>(() => {
-    try {
-      const stayId = new URLSearchParams(window.location.search).get('stay');
-      return stayId ? STAYS_DATA.find((s) => s.id === stayId) ?? null : null;
-    } catch {
-      return null;
-    }
-  });
+  const [detailStay, setDetailStay] = useState<Stay | null>(null);
+  const [staysData, setStaysData] = useState<Stay[]>([]);
   const [bookingStay, setBookingStay] = useState<Stay | null>(null);
   const [bookingRoom, setBookingRoom] = useState<RoomOption | null>(null);
   const [initialFeedbackBookingId, setInitialFeedbackBookingId] = useState<string | null>(() => {
@@ -215,6 +208,23 @@ function AuraStaysShell({ hasMapsApiKey }: { hasMapsApiKey: boolean }) {
       // Ignore storage quota issues
     }
   }, [favorites]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/stays')
+      .then((r) => r.json())
+      .then((data) => {
+        if (cancelled || !Array.isArray(data?.stays)) return;
+        setStaysData(data.stays as Stay[]);
+        const stayId = new URLSearchParams(window.location.search).get('stay');
+        if (stayId) {
+          const found = (data.stays as Stay[]).find((s) => s.id === stayId);
+          if (found) setDetailStay(found);
+        }
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   // Redirect away from authenticated tabs when logged out
   useEffect(() => {
@@ -462,25 +472,25 @@ function AuraStaysShell({ hasMapsApiKey }: { hasMapsApiKey: boolean }) {
       return livePlaces;
     }
     if (searchParams.destination === 'Higashiyama & Gion, Kyoto') {
-      return STAYS_DATA.filter(
+      return staysData.filter(
         (s) => s.neighborhood.includes('Higashiyama') || s.neighborhood.includes('Gion')
       );
     }
     if (searchParams.destination === 'Arashiyama, Kyoto') {
-      return STAYS_DATA.filter((s) => s.neighborhood.includes('Arashiyama'));
+      return staysData.filter((s) => s.neighborhood.includes('Arashiyama'));
     }
     if (searchParams.destination === 'Central Nakagyo, Kyoto') {
-      return STAYS_DATA.filter(
+      return staysData.filter(
         (s) => s.neighborhood.includes('Nakagyo') || s.neighborhood.includes('Shimogyo')
       );
     }
     if (searchParams.isCurrentLocation && currentLocation) {
-      return [...STAYS_DATA].sort(
+      return [...staysData].sort(
         (a, b) => haversineKm(currentLocation, a.coords) - haversineKm(currentLocation, b.coords)
       );
     }
-    return STAYS_DATA;
-  }, [livePlaces, searchParams.destination, searchParams.isCurrentLocation, currentLocation]);
+    return staysData;
+  }, [livePlaces, staysData, searchParams.destination, searchParams.isCurrentLocation, currentLocation]);
 
   const filteredAndSortedStays = useMemo(() => {
     if (livePlaces.length > 0) {
@@ -562,7 +572,7 @@ function AuraStaysShell({ hasMapsApiKey }: { hasMapsApiKey: boolean }) {
   }, []);
 
   const toggleFavorite = async (stayId: string) => {
-    const allKnown = [...livePlaces, ...STAYS_DATA];
+    const allKnown = [...livePlaces, ...staysData];
     const stay = allKnown.find((s) => s.id === stayId);
 
     if (authToken) {
@@ -768,8 +778,8 @@ function AuraStaysShell({ hasMapsApiKey }: { hasMapsApiKey: boolean }) {
   }, [logout, navigateToTab, showToast]);
 
   const savedStays = useMemo(
-    () => STAYS_DATA.filter((s) => favorites.includes(s.id)),
-    [favorites]
+    () => staysData.filter((s) => favorites.includes(s.id)),
+    [staysData, favorites]
   );
 
   const activeBookingsCount = useMemo(
@@ -798,7 +808,7 @@ function AuraStaysShell({ hasMapsApiKey }: { hasMapsApiKey: boolean }) {
         }}
         onSelectNotificationStay={(stayId) => {
           if (stayId) {
-            const target = STAYS_DATA.find((s) => s.id === stayId);
+            const target = staysData.find((s) => s.id === stayId);
             if (target) setDetailStay(target);
           }
         }}
@@ -1232,7 +1242,7 @@ function AuraStaysShell({ hasMapsApiKey }: { hasMapsApiKey: boolean }) {
             onClearInitialFeedback={() => setInitialFeedbackBookingId(null)}
             onGoExplore={() => setActiveTab('explore')}
             onOpenStayById={(stayId) => {
-              const found = STAYS_DATA.find((s) => s.id === stayId);
+              const found = staysData.find((s) => s.id === stayId);
               if (found) setDetailStay(found);
             }}
             onOpenAuth={(mode) => openAuthView(mode)}

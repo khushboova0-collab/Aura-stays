@@ -16,11 +16,14 @@ import { NotificationsController } from './notifications/notifications.controlle
 import { NotificationsService } from './notifications/notifications.service.ts';
 import { ReviewsController } from './reviews/reviews.controller.ts';
 import { ReviewsService } from './reviews/reviews.service.ts';
+import { StaysController } from './stays/stays.controller.ts';
+import { StaysService } from './stays/stays.service.ts';
 
 @Module({
   controllers: [
     HealthController,
     AuthController,
+    StaysController,
     BookingsController,
     FavoritesController,
     ReviewsController,
@@ -32,6 +35,7 @@ import { ReviewsService } from './reviews/reviews.service.ts';
     AuthGuard,
     AdminGuard,
     AdminService,
+    StaysService,
     BookingsService,
     FavoritesService,
     ReviewsService,
