@@ -20,13 +20,19 @@ jobs:
         run: npm ci --legacy-peer-deps
 
       - name: Type-check
-        run: npx tsc --noEmit
+        run: npm run lint
 
-      - name: Build
+      - name: Build frontend
+        env:
+          VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
         run: npm run build
 
-      - name: Docker build (validates the image, not pushed)
+      - name: Docker build (validates image, not pushed)
         uses: docker/build-push-action@v6
         with:
           context: .
           push: false
+          build-args: |
+            VITE_GOOGLE_MAPS_API_KEY=${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
+            VITE_GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}
